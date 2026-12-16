@@ -1,0 +1,9 @@
+player_name,player_full_name,bat_style,bowl_style,batting_sr,bowling_econ,experience,avg_runs,batting_innings,bowling_innings,balls_bowled,wickets,role_hint,is_placeholder
+JJ Basson,JJ Basson,,,,,0,0.0,0,0,0,0,bowler,True
+Onkar Tarmale,Onkar Tarmale,,,,,0,0.0,0,0,0,0,bowler,True
+Rahul Kumar,Rahul Kumar,,,,,0,0.0,0,0,0,0,batter,True
+Navpreet Singh,Navpreet Singh,,,,,0,0.0,0,0,0,0,bowler,True
+Daksh Kamra,Daksh Kamra,,,,,0,0.0,0,0,0,0,all_rounder,True
+Siddharth Joon,Siddharth Joon,,,206.8452,,25,27.8,25,0,0,0,batter,False
+Rohan Rana,Rohan Rana,,,,,0,0.0,0,0,0,0,all_rounder,True
+Harnoor Singh,Harnoor Singh,,,,,0,0.0,0,0,0,0,batter,True

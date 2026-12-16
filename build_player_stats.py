@@ -230,6 +230,54 @@ def resolve_squads(names, last_date, last_ctx, stats):
     return pd.DataFrame(rows)
 
 
+def balls_from_overs(o):  # cricket notation: 3.4 overs = 22 balls
+    whole = int(o)
+    return whole * 6 + round((o - whole) * 10)
+
+
+def side_aggregates():
+    """Per-player totals from Datasets/ipl_2027_side_league_stats.csv (state leagues etc., sourced by hand).
+
+    Skips NONE FOUND and low-confidence rows. Per competition a 'career...' row wins and season rows only
+    fill fields it lacks. Balls faced / runs conceded come from SR / economy when a page gave only those;
+    with no overs anywhere, economy is the mean of the stated economies.
+    """
+    path = DATA / "ipl_2027_side_league_stats.csv"
+    if not path.exists():
+        return {}
+    df = pd.read_csv(path)
+    df = df[(df["competition"] != "NONE FOUND") & (df["confidence"].str.lower() != "low")].copy()
+    cnt = ["matches", "bat_innings", "runs", "balls_faced", "bowl_innings", "balls_bowled", "runs_conceded", "wickets"]
+    num = cnt + ["overs", "batting_sr", "economy"]
+    df[[c for c in num if c != "balls_bowled"]] = df[[c for c in num if c != "balls_bowled"]].apply(pd.to_numeric, errors="coerce")
+    df["balls_faced"] = df["balls_faced"].fillna((100 * df["runs"] / df["batting_sr"]).round())
+    df["balls_bowled"] = df["overs"].map(lambda o: balls_from_overs(o) if pd.notna(o) else float("nan"))
+    df["runs_conceded"] = df["runs_conceded"].fillna((df["economy"] * df["balls_bowled"] / 6).round())
+    comps = []
+    for (name, comp), g in df.groupby(["full_name", "competition"]):
+        career = g["season"].astype(str).str.startswith("career")
+        row = g.loc[~career, cnt].sum(min_count=1)
+        row["economy"] = g.loc[~career, "economy"].mean()
+        if career.any():
+            row = g.loc[career, cnt + ["economy"]].iloc[0].astype(float).combine_first(row)
+        row["full_name"] = name
+        row["label"] = "; ".join(f"{comp} {y}" for y in g["season"])
+        comps.append(row)
+    out = {}
+    for name, g in pd.DataFrame(comps).groupby("full_name"):
+        s = g[cnt].sum()  # NaN-skipping
+        i = lambda k: int(s[k])
+        out[name] = {"side_matches": i("matches"), "side_bat_innings": i("bat_innings"),
+                     "side_runs": i("runs"), "side_balls_faced": i("balls_faced"),
+                     "side_batting_sr": div(100 * s["runs"], s["balls_faced"]),
+                     "side_bowl_innings": i("bowl_innings"), "side_balls_bowled": i("balls_bowled"),
+                     "side_runs_conceded": i("runs_conceded"), "side_wickets": i("wickets"),
+                     "side_bowling_econ": div(6 * s["runs_conceded"], s["balls_bowled"])
+                     or (round(g["economy"].mean(), 2) if g["economy"].notna().any() else 0),
+                     "side_competitions": "; ".join(g["label"])}
+    return out
+
+
 def main():
     print(f"scanning {ZIP}")
     stats, names, last_date, last_ctx = scan(ZIP)
@@ -268,7 +316,8 @@ def main():
         life.append(row)
     pd.DataFrame(life)[old.columns].to_csv(DATA / "player_lifetime_stats.csv", index=False)
 
-    # ipl_2027_squad_stats.csv: the scouting view
+    # ipl_2027_squad_stats.csv: the scouting view (cricsheet scopes + sourced side-league totals)
+    side = side_aggregates()
     view = []
     for r in nm.to_dict("records"):
         pid = r["cricsheet_id"]
@@ -276,10 +325,27 @@ def main():
         row["last_match"] = last_date.get(pid, "")
         for s in ["ipl", "t20", "national", "international"]:
             row |= scope_block(stats.get((pid, s), [0] * 14), s) if pid else {}
+        row |= side.get(r["full_name"], {})
         view.append(row)
     pd.DataFrame(view).to_csv(DATA / "ipl_2027_squad_stats.csv", index=False)
 
-    print(f"player_ipl_stats: {len(ipl)} | lifetime: {len(life)} | squad players: {len(nm)}")
+    # player_2027_supplemental_profiles.csv: squad players with no cricsheet record get their own profile
+    # (side-league numbers, else a placeholder), so the app never fuzzy-matches them to a stranger
+    roles = {"BAT": "batter", "WK": "batter", "AR": "all_rounder", "SPIN": "bowler", "PACE": "bowler"}
+    supp = []
+    for r in nm[nm["cricsheet_id"] == ""].to_dict("records"):
+        a = side.get(r["full_name"], {})
+        bi, bb = a.get("side_bat_innings", 0), a.get("side_balls_bowled", 0)
+        supp.append({"player_name": r["full_name"], "player_full_name": r["full_name"], "bat_style": "", "bowl_style": "",
+                     "batting_sr": a.get("side_batting_sr") or None, "bowling_econ": a.get("side_bowling_econ") or None,
+                     "experience": a.get("side_matches", 0), "avg_runs": div(a.get("side_runs", 0), bi),
+                     "batting_innings": bi, "bowling_innings": a.get("side_bowl_innings", 0), "balls_bowled": bb,
+                     "wickets": a.get("side_wickets", 0), "role_hint": roles[r["role"]],
+                     "is_placeholder": not a.get("side_matches")})
+    pd.DataFrame(supp).to_csv(DATA / "player_2027_supplemental_profiles.csv", index=False)
+
+    print(f"player_ipl_stats: {len(ipl)} | lifetime: {len(life)} | squad players: {len(nm)} | "
+          f"side-league players: {len(side)} | supplemental: {len(supp)}")
     print(nm["method"].value_counts().to_string())
 
 

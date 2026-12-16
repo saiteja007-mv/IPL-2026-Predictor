@@ -1,5 +1,5 @@
 """
-IPL 2026 Match Predictor — Streamlit Web App
+IPL 2027 Match Predictor — Streamlit Web App
 
 Run: streamlit run app.py
 Requires: trained model artifacts in Models/ (run training.ipynb first)
@@ -35,7 +35,7 @@ except ImportError:
 # Page Config
 # ============================================================
 st.set_page_config(
-    page_title="IPL 2026 Predictor",
+    page_title="IPL 2027 Predictor",
     page_icon="🏏",
     layout="wide",
 )
@@ -195,22 +195,12 @@ SECONDARY_GROUNDS = {
     "RR": "ACA Cricket Stadium",
 }
 
-# Overseas (non-Indian) players per team — max 4 allowed in playing XI
-OVERSEAS_PLAYERS = {
-    "MI": {"Ryan Rickelton", "Mitchell Santner", "Corbin Bosch", "Trent Boult", "Allah Ghafanzar", "Will Jacks", "Sherfane Rutherford", "Quinton de Kock"},
-    "CSK": {"Dewald Brevis", "Jamie Overton", "Noor Ahmad", "Nathan Ellis", "Akeal Hosein", "Matthew Short", "Matt Henry", "Zak Foulkes"},
-    "RCB": {"Phil Salt", "Tim David", "Romario Shepherd", "Jacob Bethell", "Josh Hazlewood", "Nuwan Thushara", "Jacob Duffy", "Jordan Cox"},
-    "KKR": {"Rovman Powell", "Sunil Narine", "Cameron Green", "Finn Allen", "Matheesha Pathirana", "Tim Seifert", "Rachin Ravindra", "Blessing Muzarabani"},
-    "DC": {"Dushmantha Chameera", "Mitchell Starc", "Tristan Stubbs", "David Miller", "Ben Duckett", "Pathum Nissanka", "Lungi Ngidi", "Kyle Jamieson"},
-    "SRH": {"Pat Cummins", "Travis Head", "Heinrich Klaasen", "Kamindu Mendis", "Brydon Carse", "Liam Livingstone", "Jack Edwards"},
-    "RR": {"Sam Curran", "Donovan Ferreira", "Lhuan-Dre Pretorius", "Shimron Hetmyer", "Jofra Archer", "Kwena Maphaka", "Nandre Burger", "Adam Milne"},
-    "PK": {"Marcus Stoinis", "Azmatullah Omarzai", "Marco Jansen", "Mitchell Owen", "Xavier Bartlett", "Lockie Ferguson", "Cooper Connolly", "Ben Dwarshuis"},
-    "LSG": {"Aiden Markram", "Matthew Breetzke", "Nicholas Pooran", "Mitchell Marsh", "Wanindu Hasaranga", "Anrich Nortje", "Josh Inglis"},
-    "GT": {"Jos Buttler", "Glenn Phillips", "Kagiso Rabada", "Rashid Khan", "Jason Holder", "Tom Banton", "Luke Wood"},
-}
+# Overseas (non-Indian) players per team — max 4 allowed in playing XI.
+# Filled from Datasets/ipl_2027_squads.json where the squads load.
+OVERSEAS_PLAYERS = {}
 
 LOGO_DIR = "IPL Team logos/processed"
-SUPPLEMENTAL_PROFILES_PATH = "Datasets/player_2026_supplemental_profiles.csv"
+SUPPLEMENTAL_PROFILES_PATH = "Datasets/player_2027_supplemental_profiles.csv"  # written by build_player_stats.py
 
 DEFAULT_STATS = {
     "batting_sr": 120.0,
@@ -803,6 +793,12 @@ def build_name_resolver():
             for alias in iter_player_name_variants(cricsheet, full_name):
                 full_to_cricsheet.setdefault(alias.lower(), cricsheet)
 
+    # IPL 2027 squad map (person-id verified by build_player_stats.py) wins over the looser maps above
+    if os.path.exists("Datasets/ipl_2027_name_map.csv"):
+        name_map = pd.read_csv("Datasets/ipl_2027_name_map.csv").dropna(subset=["cricsheet_name"])
+        for _, row in name_map.iterrows():
+            full_to_cricsheet[row["full_name"].strip().lower()] = row["cricsheet_name"].strip()
+
     # Load IPL 2026 specific name mappings (covers new/uncapped players)
     name_map_path = "Datasets/ipl_2026_name_map.csv"
     if os.path.exists(name_map_path):
@@ -868,14 +864,16 @@ def resolve_player_name(name, full_to_cricsheet, all_cricsheet_names):
       "Rohit Sharma"   -> ("RG Sharma", True)
       "Unknown Dude"   -> ("Unknown Dude", False)  # can't resolve
     """
-    # 1. Already a known cricsheet name?
-    if name in all_cricsheet_names:
-        return name, True
-
-    # 2. Direct lookup from full name mapping
+    # 1. Full name -> cricsheet name first. Lifetime stats are also keyed by full-name aliases
+    #    ("Virat Kohli"), so checking known names first returned the alias and skipped the
+    #    IPL stats the model was trained on ("V Kohli").
     key = name.strip().lower()
     if key in full_to_cricsheet:
         return full_to_cricsheet[key], True
+
+    # 2. Already a known cricsheet name?
+    if name in all_cricsheet_names:
+        return name, True
 
     # 3. Last-name match — find all names sharing the same last name
     #    then pick the best by first-name similarity
@@ -1397,7 +1395,7 @@ def _store_auth_session(session):
 
 def render_auth_page():
     """Render the login / sign-up page. Returns True when the user is authenticated."""
-    st.markdown('<p class="main-title">IPL 2026 Match Predictor</p>', unsafe_allow_html=True)
+    st.markdown('<p class="main-title">IPL 2027 Match Predictor</p>', unsafe_allow_html=True)
     st.markdown('<p class="sub-title">Sign in to save and load your predictions</p>', unsafe_allow_html=True)
     st.markdown("---")
 
@@ -1507,7 +1505,7 @@ def save_prediction_history(entry: dict):
 
 
 def log_prediction_to_excel(entry: dict):
-    """Append/update a prediction row in output/IPL_2026_Predictions.xlsx.
+    """Append/update a prediction row in output/IPL_2027_Predictions.xlsx.
 
     Idempotent: if a row for the same date+team1+team2 already exists, the
     Predicted Win and probability are refreshed; the actual result stays
@@ -1520,7 +1518,7 @@ def log_prediction_to_excel(entry: dict):
         from pathlib import Path
         import datetime as _dt
 
-        xlsx_path = Path(__file__).resolve().parent / "output" / "IPL_2026_Predictions.xlsx"
+        xlsx_path = Path(__file__).resolve().parent / "output" / "IPL_2027_Predictions.xlsx"
         if not xlsx_path.exists():
             return
 
@@ -1590,7 +1588,7 @@ def log_prediction_to_excel(entry: dict):
         # File open in Excel — try a sibling file so we don't lose the log
         try:
             from pathlib import Path
-            xlsx_path = Path(__file__).resolve().parent / "output" / "IPL_2026_Predictions.xlsx"
+            xlsx_path = Path(__file__).resolve().parent / "output" / "IPL_2027_Predictions.xlsx"
             bak = xlsx_path.with_name(xlsx_path.stem + "_live.xlsx")
             if not bak.exists():
                 import shutil
@@ -1648,14 +1646,15 @@ player_meta_lookup = build_player_meta_lookup(players_meta)
 # All known cricsheet-format names (for fuzzy matching)
 all_cricsheet_names = sorted(set(list(ipl_stats.keys()) + list(lifetime_stats.keys())))
 
-# Load IPL 2026 squads for player selection
-SQUADS_2026 = {}
-squads_path = "Datasets/ipl_2026_squads.json"
+# Load IPL 2027 squads (and overseas flags) for player selection
+SQUADS = {}
+squads_path = "Datasets/ipl_2027_squads.json"
 if os.path.exists(squads_path):
-    with open(squads_path) as f:
+    with open(squads_path, encoding="utf-8") as f:
         _squads_data = json.load(f)
     for code, data in _squads_data["teams"].items():
-        SQUADS_2026[code] = data["squad"]
+        SQUADS[code] = data["squad"]
+        OVERSEAS_PLAYERS[code] = set(data.get("overseas", []))
 
 # ============================================================
 # Auto-update check — fetch new IPL 2026 results if available
@@ -1674,8 +1673,8 @@ if _update_status["new_count"] > 0 and _update_status["api_available"]:
 # ============================================================
 # UI — Header
 # ============================================================
-st.markdown('<p class="main-title">IPL 2026 Match Predictor</p>', unsafe_allow_html=True)
-st.markdown('<p class="sub-title">XGBoost ML Model trained on 18 seasons of IPL data — now with live IPL 2026 updates</p>', unsafe_allow_html=True)
+st.markdown('<p class="main-title">IPL 2027 Match Predictor</p>', unsafe_allow_html=True)
+st.markdown('<p class="sub-title">XGBoost ML Model trained on 19 seasons of IPL data (2008–2026) — IPL 2027 squads after the Dec 2026 auction</p>', unsafe_allow_html=True)
 st.markdown("---")
 
 # ============================================================
@@ -1683,7 +1682,7 @@ st.markdown("---")
 # ============================================================
 _points_df = build_points_table()
 if not _points_df.empty:
-    with st.expander("📊 IPL 2026 Points Table", expanded=False):
+    with st.expander("📊 IPL 2026 Final Points Table", expanded=False):
         # Color code: top 4 qualify
         def _highlight_qualify(row):
             idx = row.name  # 1-based index
@@ -1765,8 +1764,8 @@ team2_bats_first = team_bats_first(team2_code, toss_winner_code, toss_decision)
 col_xi1, col_xi2 = st.columns(2)
 
 # Get squad lists for selected teams
-squad1 = SQUADS_2026.get(team1_code, [])
-squad2 = SQUADS_2026.get(team2_code, [])
+squad1 = SQUADS.get(team1_code, [])
+squad2 = SQUADS.get(team2_code, [])
 overseas1 = OVERSEAS_PLAYERS.get(team1_code, set())
 overseas2 = OVERSEAS_PLAYERS.get(team2_code, set())
 
