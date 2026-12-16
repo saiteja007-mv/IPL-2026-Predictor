@@ -1,0 +1,221 @@
+{
+  "matches_analyzed": 24,
+  "team_wickets": {
+    "RCB": 39,
+    "SRH": 33,
+    "MI": 18,
+    "KKR": 24,
+    "RR": 41,
+    "CSK": 27,
+    "PK": 25,
+    "GT": 29,
+    "DC": 22,
+    "LSG": 25
+  },
+  "team_sixes": {
+    "SRH": 57,
+    "RCB": 62,
+    "KKR": 32,
+    "MI": 48,
+    "CSK": 41,
+    "RR": 48,
+    "GT": 25,
+    "PK": 48,
+    "LSG": 32,
+    "DC": 31
+  },
+  "team_fours": {
+    "SRH": 80,
+    "RCB": 82,
+    "KKR": 67,
+    "MI": 81,
+    "CSK": 89,
+    "RR": 73,
+    "GT": 78,
+    "PK": 66,
+    "LSG": 72,
+    "DC": 65
+  },
+  "team_200plus": {
+    "SRH": 4,
+    "RCB": 4,
+    "KKR": 1,
+    "MI": 2,
+    "CSK": 3,
+    "PK": 2,
+    "RR": 2,
+    "GT": 2,
+    "DC": 1
+  },
+  "orange_cap": [
+    {
+      "player": "V Kohli",
+      "team": "RCB",
+      "runs": 228,
+      "balls": 144,
+      "fours": 25,
+      "sixes": 8,
+      "sr": 158.3
+    },
+    {
+      "player": "H Klaasen",
+      "team": "SRH",
+      "runs": 224,
+      "balls": 157,
+      "fours": 13,
+      "sixes": 8,
+      "sr": 142.7
+    },
+    {
+      "player": "RM Patidar",
+      "team": "RCB",
+      "runs": 222,
+      "balls": 104,
+      "fours": 12,
+      "sixes": 21,
+      "sr": 213.5
+    },
+    {
+      "player": "Ishan Kishan",
+      "team": "SRH",
+      "runs": 213,
+      "balls": 112,
+      "fours": 22,
+      "sixes": 12,
+      "sr": 190.2
+    },
+    {
+      "player": "P Simran Singh",
+      "team": "PK",
+      "runs": 211,
+      "balls": 122,
+      "fours": 22,
+      "sixes": 11,
+      "sr": 173.0
+    }
+  ],
+  "purple_cap": [
+    {
+      "player": "A Kamboj",
+      "team": "CSK",
+      "wickets": 10,
+      "balls": 112,
+      "runs": 189,
+      "econ": 10.12
+    },
+    {
+      "player": "M Prasidh Krishna",
+      "team": "GT",
+      "wickets": 10,
+      "balls": 96,
+      "runs": 152,
+      "econ": 9.5
+    },
+    {
+      "player": "Ravi Bishnoi",
+      "team": "RR",
+      "wickets": 9,
+      "balls": 96,
+      "runs": 149,
+      "econ": 9.31
+    },
+    {
+      "player": "Prince Yadav",
+      "team": "LSG",
+      "wickets": 9,
+      "balls": 108,
+      "runs": 164,
+      "econ": 9.11
+    },
+    {
+      "player": "B Kumar",
+      "team": "RCB",
+      "wickets": 7,
+      "balls": 120,
+      "runs": 174,
+      "econ": 8.7
+    }
+  ],
+  "most_sixes_bat": [
+    {
+      "player": "RM Patidar",
+      "team": "RCB",
+      "sixes": 21
+    },
+    {
+      "player": "V Suryavanshi",
+      "team": "RR",
+      "sixes": 18
+    },
+    {
+      "player": "SS Iyer",
+      "team": "PK",
+      "sixes": 14
+    },
+    {
+      "player": "Abhishek Sharma",
+      "team": "SRH",
+      "sixes": 13
+    },
+    {
+      "player": "TH David",
+      "team": "RCB",
+      "sixes": 13
+    }
+  ],
+  "most_fours_bat": [
+    {
+      "player": "V Kohli",
+      "team": "RCB",
+      "fours": 25
+    },
+    {
+      "player": "Ishan Kishan",
+      "team": "SRH",
+      "fours": 22
+    },
+    {
+      "player": "JC Buttler",
+      "team": "GT",
+      "fours": 22
+    },
+    {
+      "player": "P Simran Singh",
+      "team": "PK",
+      "fours": 22
+    },
+    {
+      "player": "SV Samson",
+      "team": "CSK",
+      "fours": 21
+    }
+  ],
+  "most_dots_bowl": [
+    {
+      "player": "Mohammed Shami",
+      "team": "LSG",
+      "dots": 56
+    },
+    {
+      "player": "JC Archer",
+      "team": "RR",
+      "dots": 47
+    },
+    {
+      "player": "A Kamboj",
+      "team": "CSK",
+      "dots": 43
+    },
+    {
+      "player": "Arshdeep Singh",
+      "team": "PK",
+      "dots": 42
+    },
+    {
+      "player": "Prince Yadav",
+      "team": "LSG",
+      "dots": 41
+    }
+  ],
+  "most_maidens_bowl": []
+}

@@ -28,3 +28,12 @@ Thumbs.db
 .streamlit/ipl2026_app.db
 .streamlit/ipl2026_app.db-shm
 .streamlit/ipl2026_app.db-wal
+
+# Local scratch: superseded script/spreadsheet versions, big cricsheet dump, backups
+output/fill_predictions.py
+output/fill_predictions_v2.py
+output/fill_predictions_v3.py
+output/IPL_2026_Predictions_NEW.xlsx
+output/IPL_2026_Predictions_live.xlsx
+Datasets/all_json.zip
+backup/

@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IPL 2026 Playoff Qualifiers — Predictions</title>
+<style>
+  :root {
+    --bg: #e6e9f0;
+    --surface: #eef1f6;
+    --surface-2: #e1e5ee;
+    --ink: #2b3147;
+    --ink-soft: #6b7390;
+    --accent: #6c63ff;
+    --accent-2: #ff6584;
+    --gold: #ffb84d;
+    --green: #4ec9a3;
+    --red: #ff7a8a;
+    --shadow-light: rgba(255,255,255,0.85);
+    --shadow-dark: rgba(174,182,206,0.65);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 36px 24px 80px; }
+
+  /* Clay card base */
+  .clay {
+    background: var(--surface);
+    border-radius: 28px;
+    box-shadow:
+      12px 12px 28px var(--shadow-dark),
+      -12px -12px 28px var(--shadow-light);
+  }
+  .clay-inset {
+    background: var(--surface);
+    border-radius: 22px;
+    box-shadow:
+      inset 6px 6px 14px var(--shadow-dark),
+      inset -6px -6px 14px var(--shadow-light);
+  }
+  .clay-sm {
+    background: var(--surface);
+    border-radius: 18px;
+    box-shadow:
+      6px 6px 14px var(--shadow-dark),
+      -6px -6px 14px var(--shadow-light);
+  }
+
+  /* Header */
+  header {
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  header h1 span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  header p.sub {
+    color: var(--ink-soft);
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .meta-pills { display: flex; gap: 12px; flex-wrap: wrap; }
+  .pill {
+    padding: 10px 18px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .pill strong { color: var(--ink); font-weight: 800; }
+
+  /* Section title */
+  h2.section {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 28px 8px 14px;
+  }
+
+  /* Qualifier grid */
+  .qual-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
+    padding: 26px;
+  }
+  .team-card {
+    padding: 22px;
+    text-align: center;
+    position: relative;
+    transition: transform 0.25s ease;
+  }
+  .team-card:hover { transform: translateY(-4px); }
+  .team-card .rank {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: 36px; height: 36px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    color: white;
+    box-shadow: 4px 4px 10px var(--shadow-dark), -4px -4px 10px var(--shadow-light);
+  }
+  .team-card .badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 6px 10px;
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 10px;
+    background: var(--gold);
+    color: #6a4a00;
+    letter-spacing: 0.06em;
+  }
+  .team-card.bubble .badge { background: #b9c1d9; color: #3d435a; }
+  .logo-frame {
+    width: 110px; height: 110px;
+    margin: 8px auto 16px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface);
+    box-shadow:
+      inset 5px 5px 12px var(--shadow-dark),
+      inset -5px -5px 12px var(--shadow-light);
+  }
+  .logo-frame img { width: 72px; height: 72px; object-fit: contain; }
+  .team-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+  .team-card .full { font-size: 11px; color: var(--ink-soft); margin-bottom: 14px; }
+
+  .prob-bar {
+    height: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0 6px;
+    background: var(--surface);
+    box-shadow:
+      inset 3px 3px 6px var(--shadow-dark),
+      inset -3px -3px 6px var(--shadow-light);
+  }
+  .prob-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+  }
+  .prob-fill.green { background: linear-gradient(90deg, #3ec092 0%, #6fdcb5 100%); }
+  .prob-fill.amber { background: linear-gradient(90deg, #ffb84d 0%, #ffd980 100%); }
+  .prob-fill.red { background: linear-gradient(90deg, #ff7a8a 0%, #ffb0bb 100%); }
+  .prob-label { font-size: 12px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+  .prob-label strong { color: var(--ink); font-weight: 800; font-size: 14px; }
+
+  .mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .mini-stat { padding: 8px 4px; border-radius: 12px; }
+  .mini-stat .v { font-size: 14px; font-weight: 800; }
+  .mini-stat .k { font-size: 10px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* Upcoming matches grid */
+  .match-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 18px;
+    padding: 22px;
+  }
+  .match-card {
+    padding: 18px;
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: 6px 6px 14px var(--shadow-dark), -6px -6px 14px var(--shadow-light);
+  }
+  .match-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--ink-soft); font-weight: 700;
+    margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .match-no {
+    padding: 4px 10px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    color: white; font-weight: 800;
+  }
+  .match-teams {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center; gap: 10px; margin: 10px 0 14px;
+  }
+  .team-side { text-align: center; }
+  .team-side .logo-mini {
+    width: 56px; height: 56px; margin: 0 auto 6px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: inset 3px 3px 8px var(--shadow-dark), inset -3px -3px 8px var(--shadow-light);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .team-side .logo-mini img { width: 38px; height: 38px; object-fit: contain; }
+  .team-side .code { font-weight: 800; font-size: 14px; }
+  .team-side .role { font-size: 10px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; }
+  .team-side.fav .code { color: var(--accent); }
+  .vs-pill {
+    font-size: 11px; font-weight: 800; color: var(--ink-soft);
+    padding: 6px 10px; border-radius: 10px;
+    background: var(--surface);
+    box-shadow: inset 2px 2px 5px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light);
+  }
+  .match-prob {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .match-prob .bar {
+    flex: 1; height: 10px; border-radius: 8px;
+    background: var(--surface);
+    box-shadow: inset 2px 2px 5px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light);
+    overflow: hidden; display: flex;
+  }
+  .match-prob .bar .a {
+    background: linear-gradient(90deg, var(--accent) 0%, #a59cff 100%);
+  }
+  .match-prob .bar .b {
+    background: linear-gradient(90deg, #ffb0bb 0%, var(--accent-2) 100%);
+  }
+  .match-foot {
+    font-size: 11px; color: var(--ink-soft); text-align: center;
+    margin-top: 6px;
+  }
+  .match-foot .fav-label {
+    color: var(--ink); font-weight: 800;
+  }
+  .est-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 800;
+    background: var(--gold);
+    color: #6a4a00;
+    letter-spacing: 0.06em;
+  }
+
+  /* Stats grid */
+  .stats-note {
+    font-size: 11px;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink-soft);
+    font-weight: 500;
+    margin-left: 6px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .stat-card {
+    padding: 22px;
+    background: var(--surface);
+    border-radius: 22px;
+    box-shadow: 8px 8px 18px var(--shadow-dark), -8px -8px 18px var(--shadow-light);
+  }
+  .stat-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .stat-title .icon { font-size: 16px; }
+  .stat-leader {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: inset 4px 4px 10px var(--shadow-dark), inset -4px -4px 10px var(--shadow-light);
+    margin-bottom: 12px;
+  }
+  .stat-leader .logo-stat {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface);
+    box-shadow: 3px 3px 8px var(--shadow-dark), -3px -3px 8px var(--shadow-light);
+    flex-shrink: 0;
+  }
+  .stat-leader .logo-stat img { width: 30px; height: 30px; object-fit: contain; }
+  .stat-leader .info { flex: 1; min-width: 0; }
+  .stat-leader .name {
+    font-weight: 800; font-size: 14px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .stat-leader .team-sub {
+    font-size: 11px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .stat-leader .value {
+    font-size: 22px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-align: right;
+  }
+  .stat-leader .value .unit {
+    font-size: 10px;
+    color: var(--ink-soft);
+    -webkit-text-fill-color: var(--ink-soft);
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+  .runners {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .runners li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  .runners li img { width: 18px; height: 18px; object-fit: contain; }
+  .runners li .rname { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .runners li .rval { font-weight: 800; color: var(--accent); }
+
+  /* Table */
+  .table-card { padding: 22px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  thead th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    text-align: center;
+    padding: 8px 10px;
+    font-weight: 700;
+  }
+  thead th:first-child, tbody td:first-child { text-align: left; padding-left: 16px; }
+  tbody tr td {
+    background: var(--surface);
+    padding: 12px 10px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  tbody tr td:first-child { border-top-left-radius: 14px; border-bottom-left-radius: 14px; }
+  tbody tr td:last-child { border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
+  tbody tr {
+    box-shadow:
+      4px 4px 10px var(--shadow-dark),
+      -4px -4px 10px var(--shadow-light);
+    border-radius: 14px;
+  }
+  tbody tr.qual td { background: linear-gradient(90deg, rgba(108,99,255,0.10), rgba(255,101,132,0.10)); }
+  .team-cell { display: flex; align-items: center; gap: 12px; }
+  .team-cell img { width: 28px; height: 28px; object-fit: contain; }
+  .team-cell .code { font-weight: 800; }
+  .pct { font-weight: 800; }
+  .pct.hi { color: #2e8a6c; }
+  .pct.mid { color: #c98000; }
+  .pct.lo { color: #b34b58; }
+
+  /* Footer */
+  footer {
+    margin-top: 36px;
+    padding: 22px 28px;
+    color: var(--ink-soft);
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.7;
+  }
+  footer code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
+
+  @media (max-width: 640px) {
+    header { padding: 22px; }
+    header h1 { font-size: 22px; }
+    .qual-grid { padding: 16px; gap: 14px; }
+    thead th, tbody tr td { font-size: 12px; padding: 8px 6px; }
+    .team-cell img { width: 22px; height: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="clay">
+  <div>
+    <h1>IPL 2026 <span>Playoff Qualifiers</span></h1>
+    <p class="sub" id="subtitle">Monte Carlo simulation · XGBoost Elo + form model</p>
+  </div>
+  <div class="meta-pills" id="metaPills"></div>
+</header>
+
+<h2 class="section">⭐ Predicted Top 4 — Playoff Qualifiers</h2>
+<div class="clay qual-grid" id="qualGrid"></div>
+
+<h2 class="section">🗓️ Upcoming Matches — Win Predictions</h2>
+<div class="clay match-grid" id="matchGrid"></div>
+
+<h2 class="section">🏆 Tournament Leaders <span class="stats-note">— from 24 matches with ball-by-ball data</span></h2>
+<div class="stats-grid" id="statsGrid"></div>
+
+<h2 class="section">📊 Full Qualification Probability Table</h2>
+<div class="clay table-card">
+  <table>
+    <thead>
+      <tr>
+        <th>Team</th><th>P</th><th>W</th><th>L</th><th>NR</th><th>Pts</th>
+        <th>Elo</th><th>Qualify %</th><th>Top 2 %</th><th>Title %</th><th>Avg Final Pts</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<footer class="clay-inset">
+  Model: XGBoost (25 features) + Elo ratings · Monte Carlo over remaining league matches.<br>
+  Each sim generates a valid completion of the league (every team plays 14 games, pairs play ≤2 times),
+  rolls match outcomes from <code>P(win) = 1 / (1 + 10^(-ΔElo/400))</code>, then simulates the 4-team playoff.<br>
+  Built with the Clay design system · Logos © respective franchises
+</footer>
+
+</div>
+
+<script>
+const TEAM_INFO = {
+  MI:  { full: "Mumbai Indians" },
+  CSK: { full: "Chennai Super Kings" },
+  RCB: { full: "Royal Challengers Bengaluru" },
+  KKR: { full: "Kolkata Knight Riders" },
+  DC:  { full: "Delhi Capitals" },
+  SRH: { full: "Sunrisers Hyderabad" },
+  RR:  { full: "Rajasthan Royals" },
+  PK:  { full: "Punjab Kings" },
+  LSG: { full: "Lucknow Super Giants" },
+  GT:  { full: "Gujarat Titans" }
+};
+
+const DATA = {
+  "matches_played": 56,
+  "matches_remaining": 14,
+  "data_through": "2026-05-12",
+  "n_sims": 1993,
+  "standings": [
+    {"team":"GT","P":12,"W":8,"L":4,"NR":0,"Pts":16,"Elo":1599.7},
+    {"team":"RCB","P":11,"W":7,"L":3,"NR":1,"Pts":15,"Elo":1598.9},
+    {"team":"SRH","P":12,"W":7,"L":5,"NR":0,"Pts":14,"Elo":1541.0},
+    {"team":"PK","P":11,"W":6,"L":4,"NR":1,"Pts":13,"Elo":1531.7},
+    {"team":"CSK","P":11,"W":6,"L":5,"NR":0,"Pts":12,"Elo":1503.3},
+    {"team":"RR","P":11,"W":6,"L":5,"NR":0,"Pts":12,"Elo":1491.9},
+    {"team":"DC","P":12,"W":5,"L":7,"NR":0,"Pts":10,"Elo":1492.4},
+    {"team":"KKR","P":10,"W":3,"L":5,"NR":2,"Pts":8,"Elo":1492.6},
+    {"team":"MI","P":11,"W":3,"L":8,"NR":0,"Pts":6,"Elo":1456.6},
+    {"team":"LSG","P":11,"W":2,"L":7,"NR":2,"Pts":6,"Elo":1439.8}
+  ],
+  "predictions": [
+    {"team":"GT","P":12,"W":8,"L":4,"NR":0,"Pts":16,"Elo":1599.7,"qualify":97.5,"top2":78.2,"title":37.2,"avg_pts":18.58},
+    {"team":"RCB","P":11,"W":7,"L":3,"NR":1,"Pts":15,"Elo":1598.9,"qualify":95.7,"top2":75.0,"title":38.3,"avg_pts":18.75},
+    {"team":"SRH","P":12,"W":7,"L":5,"NR":0,"Pts":14,"Elo":1541.0,"qualify":66.8,"top2":14.6,"title":8.9,"avg_pts":16.19},
+    {"team":"PK","P":11,"W":6,"L":4,"NR":1,"Pts":13,"Elo":1531.7,"qualify":64.5,"top2":18.7,"title":8.8,"avg_pts":16.17},
+    {"team":"RR","P":11,"W":6,"L":5,"NR":0,"Pts":12,"Elo":1491.9,"qualify":37.6,"top2":6.5,"title":3.6,"avg_pts":14.97},
+    {"team":"CSK","P":11,"W":6,"L":5,"NR":0,"Pts":12,"Elo":1503.3,"qualify":35.9,"top2":7.2,"title":3.2,"avg_pts":14.88},
+    {"team":"KKR","P":10,"W":3,"L":5,"NR":2,"Pts":8,"Elo":1492.6,"qualify":1.2,"top2":0.0,"title":0.0,"avg_pts":11.57},
+    {"team":"DC","P":12,"W":5,"L":7,"NR":0,"Pts":10,"Elo":1492.4,"qualify":0.8,"top2":0.0,"title":0.0,"avg_pts":11.97},
+    {"team":"MI","P":11,"W":3,"L":8,"NR":0,"Pts":6,"Elo":1456.6,"qualify":0.0,"top2":0.0,"title":0.0,"avg_pts":8.48},
+    {"team":"LSG","P":11,"W":2,"L":7,"NR":2,"Pts":6,"Elo":1439.8,"qualify":0.0,"top2":0.0,"title":0.0,"avg_pts":8.43}
+  ],
+  "upcoming": [
+    {"match_no":57,"date":"2026-05-13","home":"RCB","away":"KKR","venue":"M Chinnaswamy Stadium","p_home":64.8,"p_away":35.2,"favorite":"RCB","fav_pct":64.8,"estimated":false},
+    {"match_no":58,"date":"2026-05-14","home":"PK","away":"MI","venue":"Maharaja Yadavindra Singh Stadium","p_home":60.6,"p_away":39.4,"favorite":"PK","fav_pct":60.6,"estimated":false},
+    {"match_no":59,"date":"2026-05-15","home":"LSG","away":"CSK","venue":"BRSABV Ekana Cricket Stadium","p_home":40.9,"p_away":59.1,"favorite":"CSK","fav_pct":59.1,"estimated":false},
+    {"match_no":60,"date":"2026-05-16","home":"KKR","away":"GT","venue":"Eden Gardens","p_home":35.1,"p_away":64.9,"favorite":"GT","fav_pct":64.9,"estimated":false},
+    {"match_no":61,"date":"2026-05-17","home":"PK","away":"RCB","venue":"Maharaja Yadavindra Singh Stadium","p_home":40.4,"p_away":59.6,"favorite":"RCB","fav_pct":59.6,"estimated":false},
+    {"match_no":62,"date":"2026-05-17","home":"DC","away":"RR","venue":"Arun Jaitley Stadium","p_home":50.1,"p_away":49.9,"favorite":"DC","fav_pct":50.1,"estimated":false},
+    {"match_no":63,"date":"2026-05-18","home":"CSK","away":"SRH","venue":"MA Chidambaram Stadium","p_home":44.6,"p_away":55.4,"favorite":"SRH","fav_pct":55.4,"estimated":false},
+    {"match_no":64,"date":"2026-05-19","home":"RR","away":"LSG","venue":"Sawai Mansingh Stadium","p_home":57.4,"p_away":42.6,"favorite":"RR","fav_pct":57.4,"estimated":false},
+    {"match_no":65,"date":"2026-05-20","home":"KKR","away":"MI","venue":"Eden Gardens","p_home":55.2,"p_away":44.8,"favorite":"KKR","fav_pct":55.2,"estimated":false},
+    {"match_no":66,"date":"2026-05-21","home":"GT","away":"CSK","venue":"Narendra Modi Stadium","p_home":63.5,"p_away":36.5,"favorite":"GT","fav_pct":63.5,"estimated":false},
+    {"match_no":67,"date":"2026-05-22","home":"SRH","away":"RCB","venue":"Rajiv Gandhi International Stadium","p_home":41.8,"p_away":58.2,"favorite":"RCB","fav_pct":58.2,"estimated":false},
+    {"match_no":68,"date":"2026-05-23","home":"LSG","away":"PK","venue":"BRSABV Ekana Cricket Stadium","p_home":37.1,"p_away":62.9,"favorite":"PK","fav_pct":62.9,"estimated":false},
+    {"match_no":69,"date":"2026-05-24","home":"MI","away":"RR","venue":"Wankhede Stadium","p_home":45.0,"p_away":55.0,"favorite":"RR","fav_pct":55.0,"estimated":false},
+    {"match_no":70,"date":"2026-05-24","home":"KKR","away":"DC","venue":"Eden Gardens","p_home":50.0,"p_away":50.0,"favorite":"KKR","fav_pct":50.0,"estimated":false}
+  ],
+  "stats": {
+    "matches_analyzed": 24,
+    "team_wickets": {"RR":41,"RCB":39,"SRH":33,"GT":29,"CSK":27,"PK":25,"LSG":25,"KKR":24,"DC":22,"MI":18},
+    "team_sixes": {"RCB":62,"SRH":57,"MI":48,"RR":48,"PK":48,"CSK":41,"KKR":32,"LSG":32,"DC":31,"GT":25},
+    "team_fours": {"CSK":89,"RCB":82,"MI":81,"SRH":80,"GT":78,"RR":73,"LSG":72,"KKR":67,"PK":66,"DC":65},
+    "team_200plus": {"SRH":4,"RCB":4,"CSK":3,"MI":2,"PK":2,"RR":2,"GT":2,"KKR":1,"DC":1,"LSG":0},
+    "orange_cap": [
+      {"player":"V Kohli","team":"RCB","runs":228,"balls":144,"fours":25,"sixes":8,"sr":158.3},
+      {"player":"H Klaasen","team":"SRH","runs":224,"balls":157,"fours":13,"sixes":8,"sr":142.7},
+      {"player":"RM Patidar","team":"RCB","runs":222,"balls":104,"fours":12,"sixes":21,"sr":213.5},
+      {"player":"Ishan Kishan","team":"SRH","runs":213,"balls":112,"fours":22,"sixes":12,"sr":190.2},
+      {"player":"P Simran Singh","team":"PK","runs":211,"balls":122,"fours":22,"sixes":11,"sr":173.0}
+    ],
+    "purple_cap": [
+      {"player":"A Kamboj","team":"CSK","wickets":10,"balls":112,"runs":189,"econ":10.13},
+      {"player":"M Prasidh Krishna","team":"GT","wickets":10,"balls":96,"runs":152,"econ":9.50},
+      {"player":"Ravi Bishnoi","team":"RR","wickets":9,"balls":96,"runs":149,"econ":9.31},
+      {"player":"Prince Yadav","team":"LSG","wickets":9,"balls":108,"runs":164,"econ":9.11},
+      {"player":"B Kumar","team":"RCB","wickets":7,"balls":120,"runs":174,"econ":8.70}
+    ],
+    "most_sixes_bat": [
+      {"player":"RM Patidar","team":"RCB","sixes":21},
+      {"player":"V Suryavanshi","team":"RR","sixes":18},
+      {"player":"SS Iyer","team":"PK","sixes":14},
+      {"player":"Abhishek Sharma","team":"SRH","sixes":13},
+      {"player":"TH David","team":"RCB","sixes":13}
+    ],
+    "most_fours_bat": [
+      {"player":"V Kohli","team":"RCB","fours":25},
+      {"player":"Ishan Kishan","team":"SRH","fours":22},
+      {"player":"JC Buttler","team":"GT","fours":22},
+      {"player":"P Simran Singh","team":"PK","fours":22},
+      {"player":"SV Samson","team":"CSK","fours":21}
+    ],
+    "most_dots_bowl": [
+      {"player":"Mohammed Shami","team":"LSG","dots":56},
+      {"player":"JC Archer","team":"RR","dots":47},
+      {"player":"A Kamboj","team":"CSK","dots":43},
+      {"player":"Arshdeep Singh","team":"PK","dots":42},
+      {"player":"Prince Yadav","team":"LSG","dots":41}
+    ]
+  }
+};
+
+(function render(data) {
+  const preds = data.predictions;
+  const standings = Object.fromEntries(data.standings.map(s => [s.team, s]));
+
+  // Header meta
+  document.getElementById('subtitle').textContent =
+    `Monte Carlo simulation · ${data.n_sims.toLocaleString()} sims · XGBoost Elo + form model`;
+  const pills = document.getElementById('metaPills');
+  pills.innerHTML = `
+    <div class="pill clay-sm"><strong>${data.matches_played}</strong> matches played</div>
+    <div class="pill clay-sm">Data thru <strong>${data.data_through}</strong></div>
+    <div class="pill clay-sm"><strong>${data.matches_remaining}</strong> matches remaining</div>
+  `;
+
+  // Top 4 qualifier cards
+  const top4 = preds.slice(0, 4);
+  const bubble = preds.slice(4, 7);
+  const grid = document.getElementById('qualGrid');
+  const all = [...top4.map((t,i)=>({...t, rank: i+1, status: 'qual'})),
+               ...bubble.map((t,i)=>({...t, rank: i+5, status: 'bubble'}))];
+
+  all.forEach(t => {
+    const s = standings[t.team];
+    const badge = t.status === 'qual' ? 'QUALIFIES' : 'ON BUBBLE';
+    const fillClass = t.qualify >= 60 ? 'green' : t.qualify >= 30 ? 'amber' : 'red';
+    const card = document.createElement('div');
+    card.className = `team-card clay ${t.status==='bubble'?'bubble':''}`;
+    card.innerHTML = `
+      <div class="rank">${t.rank}</div>
+      <div class="badge">${badge}</div>
+      <div class="logo-frame"><img src="logos/${t.team}.png" alt="${t.team}" /></div>
+      <h3>${t.team}</h3>
+      <div class="full">${TEAM_INFO[t.team].full}</div>
+      <div class="prob-bar"><div class="prob-fill ${fillClass}" style="width:${t.qualify}%"></div></div>
+      <div class="prob-label"><span>Qualify chance</span><strong>${t.qualify}%</strong></div>
+      <div class="mini-stats">
+        <div class="mini-stat clay-inset"><div class="v">${s.Pts}</div><div class="k">Cur Pts</div></div>
+        <div class="mini-stat clay-inset"><div class="v">${t.avg_pts}</div><div class="k">Avg End</div></div>
+        <div class="mini-stat clay-inset"><div class="v">${t.title}%</div><div class="k">Title</div></div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  // Upcoming matches
+  const matchGrid = document.getElementById('matchGrid');
+  (data.upcoming || []).forEach(m => {
+    const homeFav = m.favorite === m.home;
+    const dateStr = new Date(m.date).toLocaleDateString('en-IN', {weekday:'short', month:'short', day:'numeric'});
+    const card = document.createElement('div');
+    card.className = 'match-card';
+    const estTag = m.estimated ? '<span class="est-tag">EST</span>' : '';
+    card.innerHTML = `
+      <div class="match-head">
+        <span class="match-no">Match ${m.match_no}</span>
+        <span>${dateStr} ${estTag}</span>
+      </div>
+      <div class="match-teams">
+        <div class="team-side ${homeFav?'fav':''}">
+          <div class="logo-mini"><img src="logos/${m.home}.png" alt="${m.home}"></div>
+          <div class="code">${m.home}</div>
+          <div class="role">Home · ${m.p_home}%</div>
+        </div>
+        <div class="vs-pill">VS</div>
+        <div class="team-side ${!homeFav?'fav':''}">
+          <div class="logo-mini"><img src="logos/${m.away}.png" alt="${m.away}"></div>
+          <div class="code">${m.away}</div>
+          <div class="role">Away · ${m.p_away}%</div>
+        </div>
+      </div>
+      <div class="match-prob">
+        <span>${m.home}</span>
+        <div class="bar">
+          <div class="a" style="width:${m.p_home}%"></div>
+          <div class="b" style="width:${m.p_away}%"></div>
+        </div>
+        <span>${m.away}</span>
+      </div>
+      <div class="match-foot">
+        <span class="fav-label">${m.favorite}</span> favored · ${m.fav_pct}% · ${m.venue}
+      </div>
+    `;
+    matchGrid.appendChild(card);
+  });
+
+  // Tournament stats
+  const sg = document.getElementById('statsGrid');
+  const s = data.stats;
+
+  function teamLeader(title, icon, dict, unit) {
+    const sorted = Object.entries(dict).sort((a,b)=>b[1]-a[1]);
+    const [topT, topV] = sorted[0];
+    const runners = sorted.slice(1, 4);
+    return `
+      <div class="stat-card">
+        <div class="stat-title"><span class="icon">${icon}</span>${title}</div>
+        <div class="stat-leader">
+          <div class="logo-stat"><img src="logos/${topT}.png" alt="${topT}"></div>
+          <div class="info">
+            <div class="name">${TEAM_INFO[topT].full}</div>
+            <div class="team-sub">${topT}</div>
+          </div>
+          <div class="value">${topV}<span class="unit">${unit}</span></div>
+        </div>
+        <ul class="runners">
+          ${runners.map(([t,v])=>`<li><img src="logos/${t}.png" alt="${t}"><span class="rname">${t}</span><span class="rval">${v}</span></li>`).join('')}
+        </ul>
+      </div>`;
+  }
+
+  function playerLeader(title, icon, list, valueKey, unit, extraFn) {
+    const top = list[0];
+    const runners = list.slice(1, 4);
+    return `
+      <div class="stat-card">
+        <div class="stat-title"><span class="icon">${icon}</span>${title}</div>
+        <div class="stat-leader">
+          <div class="logo-stat"><img src="logos/${top.team}.png" alt="${top.team}"></div>
+          <div class="info">
+            <div class="name">${top.player}</div>
+            <div class="team-sub">${top.team}${extraFn?' · '+extraFn(top):''}</div>
+          </div>
+          <div class="value">${top[valueKey]}<span class="unit">${unit}</span></div>
+        </div>
+        <ul class="runners">
+          ${runners.map(r=>`<li><img src="logos/${r.team}.png" alt="${r.team}"><span class="rname">${r.player}</span><span class="rval">${r[valueKey]}</span></li>`).join('')}
+        </ul>
+      </div>`;
+  }
+
+  sg.innerHTML = [
+    playerLeader('Orange Cap', '🟧', s.orange_cap, 'runs', 'runs', r=>`SR ${r.sr}`),
+    playerLeader('Purple Cap', '🟪', s.purple_cap, 'wickets', 'wkts', r=>`Econ ${r.econ}`),
+    playerLeader('Most Sixes — Batsman', '💥', s.most_sixes_bat, 'sixes', '6s'),
+    playerLeader('Most Fours — Batsman', '🎯', s.most_fours_bat, 'fours', '4s'),
+    playerLeader('Most Dot Balls — Bowler', '⛔', s.most_dots_bowl, 'dots', 'dots'),
+    teamLeader('Most Wickets Taken', '🎳', s.team_wickets, 'wkts'),
+    teamLeader('Most Sixes (Team)', '💣', s.team_sixes, '6s'),
+    teamLeader('Most Fours (Team)', '🟩', s.team_fours, '4s'),
+    teamLeader('Most 200+ Scores', '🚀', s.team_200plus, 'times')
+  ].join('');
+
+  // Full table
+  const tbody = document.getElementById('tableBody');
+  preds.forEach((t, i) => {
+    const s = standings[t.team];
+    const qualClass = t.qualify >= 60 ? 'hi' : t.qualify >= 30 ? 'mid' : 'lo';
+    const top2Class = t.top2 >= 30 ? 'hi' : t.top2 >= 10 ? 'mid' : 'lo';
+    const titleClass = t.title >= 15 ? 'hi' : t.title >= 5 ? 'mid' : 'lo';
+    const tr = document.createElement('tr');
+    if (i < 4) tr.classList.add('qual');
+    tr.innerHTML = `
+      <td><div class="team-cell">
+        <img src="logos/${t.team}.png" alt="${t.team}" />
+        <span class="code">${t.team}</span>
+      </div></td>
+      <td>${s.P}</td><td>${s.W}</td><td>${s.L}</td><td>${s.NR}</td><td><strong>${s.Pts}</strong></td>
+      <td>${t.Elo}</td>
+      <td class="pct ${qualClass}">${t.qualify}%</td>
+      <td class="pct ${top2Class}">${t.top2}%</td>
+      <td class="pct ${titleClass}">${t.title}%</td>
+      <td>${t.avg_pts}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+})(DATA);
+</script>
+</body>
+</html>

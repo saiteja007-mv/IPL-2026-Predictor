@@ -1506,6 +1506,126 @@ def save_prediction_history(entry: dict):
         pass  # history save is non-critical; don't crash the prediction
 
 
+def log_prediction_to_excel(entry: dict):
+    """Append/update a prediction row in output/IPL_2026_Predictions.xlsx.
+
+    Idempotent: if a row for the same date+team1+team2 already exists, the
+    Predicted Win and probability are refreshed; the actual result stays
+    whatever was there (filled later by update_matches.py).
+
+    Silently no-ops if openpyxl is missing or the file is locked/missing.
+    """
+    try:
+        from openpyxl import load_workbook
+        from pathlib import Path
+        import datetime as _dt
+
+        xlsx_path = Path(__file__).resolve().parent / "output" / "IPL_2026_Predictions.xlsx"
+        if not xlsx_path.exists():
+            return
+
+        wb = load_workbook(xlsx_path)
+        if "Predictions Tracker" not in wb.sheetnames:
+            return
+        ws = wb["Predictions Tracker"]
+
+        # Parse target date (use today if absent)
+        ts = entry.get("timestamp")
+        try:
+            target_date = _dt.datetime.fromisoformat(ts).date() if ts else _dt.date.today()
+        except Exception:
+            target_date = _dt.date.today()
+        target_dt = _dt.datetime(target_date.year, target_date.month, target_date.day)
+
+        t1 = entry.get("team1"); t2 = entry.get("team2")
+        predicted = entry.get("predicted_winner")
+        t1_prob = entry.get("t1_prob"); t2_prob = entry.get("t2_prob")
+        prob_str = f"{predicted} {max(t1_prob or 0, t2_prob or 0)*100:.1f}%"
+        toss_w = entry.get("toss_winner")
+        toss_d = (entry.get("toss_decision") or "").capitalize()
+        venue = entry.get("venue", "")
+        # Shorten venue
+        venue_short = venue.split(",")[0].strip() if isinstance(venue, str) else venue
+
+        # Find existing row (same date + same team pair, either order)
+        target_row = None
+        next_empty = None
+        for ridx in range(2, ws.max_row + 2):
+            d = ws.cell(row=ridx, column=2).value
+            r_t1 = ws.cell(row=ridx, column=3).value
+            r_t2 = ws.cell(row=ridx, column=4).value
+            if d is None and r_t1 is None and r_t2 is None:
+                if next_empty is None:
+                    next_empty = ridx
+                continue
+            try:
+                d_norm = d.date() if hasattr(d, "date") else d
+            except Exception:
+                d_norm = d
+            if d_norm == target_date and {r_t1, r_t2} == {t1, t2}:
+                target_row = ridx
+                break
+
+        ridx = target_row or next_empty or (ws.max_row + 1)
+        match_no = ws.cell(row=ridx, column=1).value
+        if match_no is None:
+            # Use max match # + 1 across the sheet
+            nums = [c.value for c in ws["A"][1:] if isinstance(c.value, int)]
+            match_no = (max(nums) + 1) if nums else 1
+
+        ws.cell(row=ridx, column=1, value=match_no)
+        ws.cell(row=ridx, column=2, value=target_dt)
+        ws.cell(row=ridx, column=3, value=t1)
+        ws.cell(row=ridx, column=4, value=t2)
+        ws.cell(row=ridx, column=5, value=venue_short)
+        ws.cell(row=ridx, column=6, value=toss_w)
+        ws.cell(row=ridx, column=7, value=toss_d)
+        ws.cell(row=ridx, column=8, value=predicted)
+        # Column 10: predicted probability (extra info col — does not conflict with formulas in I/J/K)
+        ws.cell(row=ridx, column=10, value=prob_str)
+        # Leave column 9 (Match Result) alone — set later by update script
+
+        wb.save(xlsx_path)
+    except PermissionError:
+        # File open in Excel — try a sibling file so we don't lose the log
+        try:
+            from pathlib import Path
+            xlsx_path = Path(__file__).resolve().parent / "output" / "IPL_2026_Predictions.xlsx"
+            bak = xlsx_path.with_name(xlsx_path.stem + "_live.xlsx")
+            if not bak.exists():
+                import shutil
+                shutil.copy(xlsx_path, bak)
+            # Recurse once into the backup
+            entry2 = dict(entry); entry2["_target_override"] = str(bak)
+            # Inline minimal write to bak
+            from openpyxl import load_workbook
+            wb = load_workbook(bak)
+            ws = wb["Predictions Tracker"]
+            nums = [c.value for c in ws["A"][1:] if isinstance(c.value, int)]
+            ridx = (max(nums) + 1 if nums else 1) + 1
+            import datetime as _dt
+            ts = entry.get("timestamp")
+            try:
+                target_dt = _dt.datetime.fromisoformat(ts) if ts else _dt.datetime.now()
+            except Exception:
+                target_dt = _dt.datetime.now()
+            ws.cell(row=ridx, column=1, value=(max(nums)+1 if nums else 1))
+            ws.cell(row=ridx, column=2, value=target_dt)
+            ws.cell(row=ridx, column=3, value=entry.get("team1"))
+            ws.cell(row=ridx, column=4, value=entry.get("team2"))
+            ws.cell(row=ridx, column=5, value=(entry.get("venue","").split(",")[0].strip() if isinstance(entry.get("venue"),str) else entry.get("venue")))
+            ws.cell(row=ridx, column=6, value=entry.get("toss_winner"))
+            ws.cell(row=ridx, column=7, value=(entry.get("toss_decision") or "").capitalize())
+            ws.cell(row=ridx, column=8, value=entry.get("predicted_winner"))
+            t1p = entry.get("t1_prob") or 0; t2p = entry.get("t2_prob") or 0
+            ws.cell(row=ridx, column=10, value=f"{entry.get('predicted_winner')} {max(t1p,t2p)*100:.1f}%")
+            wb.save(bak)
+        except Exception:
+            pass
+    except Exception:
+        pass  # never crash the app for logging
+
+
 # ============================================================
 # Auth Gate — show login page if not signed in
 # ============================================================
@@ -1994,8 +2114,8 @@ if predict_clicked:
     winner_code = team1_code if t1_prob > 0.5 else team2_code
     winner_prob = max(t1_prob, t2_prob)
 
-    # Save prediction to Supabase
-    save_prediction_history({
+    # Save prediction to Supabase + local Excel log
+    _pred_entry = {
         "timestamp": datetime.datetime.now().isoformat(timespec="seconds"),
         "team1": team1_code,
         "team2": team2_code,
@@ -2009,7 +2129,9 @@ if predict_clicked:
         "predicted_winner": winner_code,
         "t1_prob": round(float(t1_prob), 3),
         "t2_prob": round(float(t2_prob), 3),
-    })
+    }
+    save_prediction_history(_pred_entry)
+    log_prediction_to_excel(_pred_entry)
 
     st.markdown("---")
 
