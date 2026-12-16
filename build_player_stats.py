@@ -253,6 +253,14 @@ def side_aggregates():
     df["balls_faced"] = df["balls_faced"].fillna((100 * df["runs"] / df["batting_sr"]).round())
     df["balls_bowled"] = df["overs"].map(lambda o: balls_from_overs(o) if pd.notna(o) else float("nan"))
     df["runs_conceded"] = df["runs_conceded"].fillna((df["economy"] * df["balls_bowled"] / 6).round())
+    # rates only from rows that give both halves: runs without balls would inflate SR/avg/economy
+    inn = df["bat_innings"].fillna(df["matches"])  # ponytail: matches stand in for innings when that's all a page gives
+    pairs = {"sr_runs": df["runs"].where(df["balls_faced"].notna()), "sr_balls": df["balls_faced"].where(df["runs"].notna()),
+             "avg_runs": df["runs"].where(inn.notna()), "avg_inn": inn.where(df["runs"].notna()),
+             "ec_rc": df["runs_conceded"].where(df["balls_bowled"].notna()),
+             "ec_balls": df["balls_bowled"].where(df["runs_conceded"].notna())}
+    df = df.assign(**pairs)
+    cnt = cnt + list(pairs)
     comps = []
     for (name, comp), g in df.groupby(["full_name", "competition"]):
         career = g["season"].astype(str).str.startswith("career")
@@ -269,10 +277,11 @@ def side_aggregates():
         i = lambda k: int(s[k])
         out[name] = {"side_matches": i("matches"), "side_bat_innings": i("bat_innings"),
                      "side_runs": i("runs"), "side_balls_faced": i("balls_faced"),
-                     "side_batting_sr": div(100 * s["runs"], s["balls_faced"]),
+                     "side_batting_sr": div(100 * s["sr_runs"], s["sr_balls"]),
+                     "side_avg_runs": div(s["avg_runs"], s["avg_inn"]),
                      "side_bowl_innings": i("bowl_innings"), "side_balls_bowled": i("balls_bowled"),
                      "side_runs_conceded": i("runs_conceded"), "side_wickets": i("wickets"),
-                     "side_bowling_econ": div(6 * s["runs_conceded"], s["balls_bowled"])
+                     "side_bowling_econ": div(6 * s["ec_rc"], s["ec_balls"])
                      or (round(g["economy"].mean(), 2) if g["economy"].notna().any() else 0),
                      "side_competitions": "; ".join(g["label"])}
     return out
@@ -338,7 +347,7 @@ def main():
         bi, bb = a.get("side_bat_innings", 0), a.get("side_balls_bowled", 0)
         supp.append({"player_name": r["full_name"], "player_full_name": r["full_name"], "bat_style": "", "bowl_style": "",
                      "batting_sr": a.get("side_batting_sr") or None, "bowling_econ": a.get("side_bowling_econ") or None,
-                     "experience": a.get("side_matches", 0), "avg_runs": div(a.get("side_runs", 0), bi),
+                     "experience": a.get("side_matches", 0), "avg_runs": a.get("side_avg_runs", 0),
                      "batting_innings": bi, "bowling_innings": a.get("side_bowl_innings", 0), "balls_bowled": bb,
                      "wickets": a.get("side_wickets", 0), "role_hint": roles[r["role"]],
                      "is_placeholder": not a.get("side_matches")})
