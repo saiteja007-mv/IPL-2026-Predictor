@@ -266,6 +266,123 @@ describe("usePrediction", () => {
     expect(result.current.error).toBeUndefined();
     expect(result.current.loading).toBe(false);
   });
+
+  it("with an inline fetcher re-created every render, sends one request per change after 250 ms and does not loop", async () => {
+    const d1 = deferred<PredictOut>();
+    const r1 = makePredictOut(0.61);
+    const r2 = makePredictOut(0.54);
+    const signals: AbortSignal[] = [];
+    const spy = vi
+      .fn<PostFn<PredictOut>>()
+      .mockImplementationOnce((_path, _body, opts) => {
+        if (opts?.signal) signals.push(opts.signal);
+        return d1.promise;
+      })
+      .mockResolvedValueOnce(r2);
+
+    const { result, rerender } = renderHook(
+      ({ state }) =>
+        usePrediction(state, (path, body, opts) => spy(path, body, opts)),
+      { initialProps: { state: makeState({ venueKey: "wankhede" }) } },
+    );
+
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(result.current.loading).toBe(true);
+    expect(signals[0].aborted).toBe(false);
+
+    // Waiting well past 250 ms while in flight does not re-trigger
+    await act(async () => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(signals[0].aborted).toBe(false);
+
+    // Resolving updates state and does not trigger another request
+    await act(async () => {
+      d1.resolve(r1);
+      await Promise.resolve();
+    });
+    expect(result.current.result).toEqual(r1);
+    expect(result.current.loading).toBe(false);
+
+    await act(async () => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(spy).toHaveBeenCalledTimes(1);
+
+    // A genuine state change sends one more request after 250 ms and stops
+    rerender({ state: makeState({ venueKey: "chepauk" }) });
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(result.current.result).toEqual(r2);
+
+    await act(async () => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it("unmount during debounce sends no request; unmount during a flight aborts it and sets no state", async () => {
+    // Unmount during debounce
+    const postDebounce = vi.fn<PostFn<PredictOut>>();
+    const first = renderHook(
+      ({ state }) => usePrediction(state, postDebounce),
+      { initialProps: { state: makeState() } },
+    );
+
+    await act(async () => {
+      vi.advanceTimersByTime(100);
+    });
+    first.unmount();
+
+    await act(async () => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(postDebounce).toHaveBeenCalledTimes(0);
+
+    // Unmount during an in-flight request
+    const d = deferred<PredictOut>();
+    const signals: AbortSignal[] = [];
+    const postFlight = vi
+      .fn<PostFn<PredictOut>>()
+      .mockImplementation((_path, _body, opts) => {
+        if (opts?.signal) signals.push(opts.signal);
+        return d.promise;
+      });
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      const second = renderHook(
+        ({ state }) => usePrediction(state, postFlight),
+        { initialProps: { state: makeState() } },
+      );
+
+      await act(async () => {
+        vi.advanceTimersByTime(250);
+      });
+      expect(postFlight).toHaveBeenCalledTimes(1);
+      expect(signals).toHaveLength(1);
+      expect(signals[0].aborted).toBe(false);
+      const snapshotBeforeUnmount = second.result.current;
+
+      second.unmount();
+      expect(signals[0].aborted).toBe(true);
+
+      await act(async () => {
+        d.resolve(makePredictOut(0.88));
+        await Promise.resolve();
+      });
+      expect(second.result.current).toBe(snapshotBeforeUnmount);
+      expect(errorSpy).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
 });
 
 describe("useRecommendedImpact", () => {
@@ -383,5 +500,188 @@ describe("useRecommendedImpact", () => {
       await Promise.resolve();
     });
     expect(result.current).toBe("Newer Pick");
+  });
+
+  it("returns null immediately after the team changes, then the new team's player after it resolves", async () => {
+    const dRcb = deferred<RecommendOut>();
+    const post = vi
+      .fn<PostFn<RecommendOut>>()
+      .mockResolvedValueOnce({ player: "Karn Sharma" })
+      .mockReturnValueOnce(dRcb.promise);
+
+    const sMi = makeState();
+    const sRcb = makeState({
+      team1: "RCB",
+      toss: { winner: "RCB", decision: "bat" },
+      xi: {
+        RCB: [
+          "RCB-1",
+          "RCB-2",
+          "RCB-3",
+          "RCB-4",
+          "RCB-5",
+          "RCB-6",
+          "RCB-7",
+          "RCB-8",
+          "RCB-9",
+          "RCB-10",
+          "RCB-11",
+        ],
+        CSK: sMi.xi.CSK,
+      },
+      impact: { RCB: null, CSK: null },
+    });
+
+    const { result, rerender } = renderHook(
+      ({ state, team }) => useRecommendedImpact(state, team, post),
+      { initialProps: { state: sMi, team: "MI" } },
+    );
+
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current).toBe("Karn Sharma");
+
+    // Team switches MI -> RCB: immediately null before debounce and while in flight
+    rerender({ state: sRcb, team: "RCB" });
+    expect(result.current).toBeNull();
+
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(post).toHaveBeenLastCalledWith(
+      "/recommend-impact",
+      { team: "RCB", xi: sRcb.xi.RCB, bats_first: true },
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+    expect(result.current).toBeNull();
+
+    await act(async () => {
+      dRcb.resolve({ player: "Swapnil Singh" });
+      await Promise.resolve();
+    });
+    expect(result.current).toBe("Swapnil Singh");
+  });
+
+  it("returns null after a non-abort failure", async () => {
+    const post = vi
+      .fn<PostFn<RecommendOut>>()
+      .mockResolvedValueOnce({ player: "Karn Sharma" })
+      .mockRejectedValueOnce(new Error("Service unavailable"));
+
+    const { result, rerender } = renderHook(
+      ({ state }) => useRecommendedImpact(state, "MI", post),
+      { initialProps: { state: makeState() } },
+    );
+
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current).toBe("Karn Sharma");
+
+    rerender({
+      state: makeState({ toss: { winner: "MI", decision: "field" } }),
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current).toBeNull();
+  });
+
+  it("returns null once its recommended player is swapped into the XI", async () => {
+    const dNext = deferred<RecommendOut>();
+    const post = vi
+      .fn<PostFn<RecommendOut>>()
+      .mockResolvedValueOnce({ player: "Karn Sharma" })
+      .mockReturnValueOnce(dNext.promise);
+
+    const s0 = makeState();
+    const { result, rerender } = renderHook(
+      ({ state }) => useRecommendedImpact(state, "MI", post),
+      { initialProps: { state: s0 } },
+    );
+
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current).toBe("Karn Sharma");
+
+    // Swap Karn Sharma into MI's XI -> immediately null before any refetch resolves
+    const sWithKarn = makeState({
+      xi: {
+        MI: [...s0.xi.MI.slice(0, 10), "Karn Sharma"],
+        CSK: s0.xi.CSK,
+      },
+    });
+    rerender({ state: sWithKarn });
+    expect(result.current).toBeNull();
+
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current).toBeNull();
+
+    await act(async () => {
+      dNext.resolve({ player: "Robin Minz" });
+      await Promise.resolve();
+    });
+    expect(result.current).toBe("Robin Minz");
+  });
+
+  it("unmount during debounce sends no request; unmount during a flight aborts it and sets no state", async () => {
+    // Unmount during debounce
+    const postDebounce = vi.fn<PostFn<RecommendOut>>();
+    const first = renderHook(
+      ({ state }) => useRecommendedImpact(state, "MI", postDebounce),
+      { initialProps: { state: makeState() } },
+    );
+
+    await act(async () => {
+      vi.advanceTimersByTime(100);
+    });
+    first.unmount();
+
+    await act(async () => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(postDebounce).toHaveBeenCalledTimes(0);
+
+    // Unmount during flight
+    const d = deferred<RecommendOut>();
+    const signals: AbortSignal[] = [];
+    const postFlight = vi
+      .fn<PostFn<RecommendOut>>()
+      .mockImplementation((_path, _body, opts) => {
+        if (opts?.signal) signals.push(opts.signal);
+        return d.promise;
+      });
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      const second = renderHook(
+        ({ state }) => useRecommendedImpact(state, "MI", postFlight),
+        { initialProps: { state: makeState() } },
+      );
+
+      await act(async () => {
+        vi.advanceTimersByTime(250);
+      });
+      expect(postFlight).toHaveBeenCalledTimes(1);
+      expect(signals).toHaveLength(1);
+      expect(signals[0].aborted).toBe(false);
+
+      second.unmount();
+      expect(signals[0].aborted).toBe(true);
+
+      await act(async () => {
+        d.resolve({ player: "Karn Sharma" });
+        await Promise.resolve();
+      });
+      expect(second.result.current).toBeNull();
+      expect(errorSpy).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });

@@ -44,6 +44,11 @@ export function usePrediction(
 
   const seqRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+  const postRef = useRef(post);
+  useEffect(() => {
+    postRef.current = post;
+  }, [post]);
+
   const bodyKey = JSON.stringify(toPredictBody(state));
 
   useEffect(() => {
@@ -55,9 +60,10 @@ export function usePrediction(
 
       setHookState((prev) => (prev.loading ? prev : { ...prev, loading: true }));
 
-      post("/predict", JSON.parse(bodyKey), {
-        signal: controller.signal,
-      })
+      postRef
+        .current("/predict", JSON.parse(bodyKey), {
+          signal: controller.signal,
+        })
         .then((res) => {
           if (seq !== seqRef.current) return;
           setHookState({
@@ -90,7 +96,7 @@ export function usePrediction(
       abortRef.current = null;
       seqRef.current += 1;
     };
-  }, [bodyKey, post]);
+  }, [bodyKey]);
 
   return hookState;
 }
@@ -100,10 +106,17 @@ export function useRecommendedImpact(
   team: string,
   post: PostFn<RecommendOut> = apiPost,
 ): string | null {
-  const [recommended, setRecommended] = useState<string | null>(null);
+  const [recommended, setRecommended] = useState<{
+    team: string;
+    player: string;
+  } | null>(null);
 
   const seqRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+  const postRef = useRef(post);
+  useEffect(() => {
+    postRef.current = post;
+  }, [post]);
 
   const xi = state.xi[team];
   const batsFirst = battingFirstTeam(state) === team;
@@ -124,17 +137,22 @@ export function useRecommendedImpact(
       const controller = new AbortController();
       abortRef.current = controller;
       const seq = ++seqRef.current;
+      const body = JSON.parse(bodyKey) as RecommendIn;
 
-      post("/recommend-impact", JSON.parse(bodyKey), {
-        signal: controller.signal,
-      })
+      postRef
+        .current("/recommend-impact", body, {
+          signal: controller.signal,
+        })
         .then((res) => {
           if (seq !== seqRef.current) return;
-          setRecommended(res.player ?? null);
+          setRecommended(
+            res.player ? { team: body.team, player: res.player } : null,
+          );
         })
         .catch((err: unknown) => {
           if (seq !== seqRef.current) return;
           if (isAbortError(err, controller.signal)) return;
+          setRecommended(null);
         });
     }, DEBOUNCE_MS);
 
@@ -144,7 +162,17 @@ export function useRecommendedImpact(
       abortRef.current = null;
       seqRef.current += 1;
     };
-  }, [bodyKey, post]);
+  }, [bodyKey]);
 
-  return recommended;
+  if (
+    !bodyKey ||
+    !xi ||
+    !recommended ||
+    recommended.team !== team ||
+    xi.includes(recommended.player)
+  ) {
+    return null;
+  }
+
+  return recommended.player;
 }
