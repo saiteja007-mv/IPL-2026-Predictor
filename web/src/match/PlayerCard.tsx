@@ -89,7 +89,7 @@ export function PlayerCard({
       style={{ borderLeftColor: color }}
       className={[
         "card-focus relative flex min-h-[76px] min-w-0 flex-1 cursor-pointer flex-col justify-between",
-        "rounded-l-lg border-l-[6px] bg-white px-2.5 py-2 text-left font-[family-name:var(--font-heading)] text-[#0D1B24]",
+        "rounded-l-lg border-l-[6px] bg-white px-2 py-2 text-left font-[family-name:var(--font-heading)] text-[#0D1B24] sm:px-2.5",
         "transition-transform focus-visible:relative focus-visible:z-10",
         selected ? "-translate-y-0.5 ring-3 ring-[#FFD166]" : "",
         shakeClass,
@@ -97,53 +97,58 @@ export function PlayerCard({
         .filter(Boolean)
         .join(" ")}
     >
-      <div className="w-full min-w-0 pr-7">
+      <div className="w-full min-w-0">
         <span id={nameId} className="sr-only">
           {player.name}
         </span>
-        {firstName && (
-          <span
-            aria-hidden="true"
-            className="block truncate text-[11px] leading-tight font-medium text-[#334155]"
-          >
-            {firstName}
-          </span>
+        {(firstName || player.overseas) && (
+          <div className="flex w-full min-w-0 items-center justify-between gap-1">
+            {firstName ? (
+              <span
+                aria-hidden="true"
+                className="min-w-0 flex-1 truncate text-[11px] leading-tight font-medium text-[#334155]"
+              >
+                {firstName}
+              </span>
+            ) : (
+              <span aria-hidden="true" />
+            )}
+            {player.overseas && (
+              <span
+                className="inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-[#334155] text-[9px] font-extrabold text-[#334155]"
+                title="Overseas player"
+              >
+                OS
+              </span>
+            )}
+          </div>
         )}
         <span
           aria-hidden="true"
-          className="block truncate text-[15px] leading-tight font-extrabold text-[#0D1B24]"
+          className="mt-0.5 line-clamp-2 break-words text-[14px] leading-snug font-extrabold text-[#0D1B24] sm:text-[15px] sm:leading-tight"
         >
           {lastName}
         </span>
       </div>
 
-      {player.overseas && (
-        <span
-          className="absolute top-1.5 right-1.5 inline-flex size-5 items-center justify-center rounded-full border border-[#334155] text-[9px] font-extrabold text-[#334155]"
-          title="Overseas player"
-        >
-          OS
-        </span>
-      )}
-
-      <div className="mt-1.5 flex w-full min-w-0 items-end justify-between gap-1">
-        <span className="min-w-0 truncate text-[11px] font-bold text-[#334155]">
+      <div className="mt-1.5 flex w-full min-w-0 flex-wrap items-end justify-between gap-x-1 gap-y-0.5">
+        <span className="min-w-0 break-words text-[11px] leading-tight font-bold text-[#334155]">
           {label}
         </span>
-        <span className="shrink-0 text-lg leading-none font-black tabular-nums text-[#0D1B24]">
+        <span className="ml-auto shrink-0 text-lg leading-none font-black tabular-nums text-[#0D1B24]">
           {ratingText}
         </span>
       </div>
 
       {(recommended || isImpact) && (
-        <div className="mt-1.5 flex w-full min-w-0 flex-wrap gap-1">
+        <div className="mt-1.5 flex w-full min-w-0 flex-col items-start gap-1">
           {recommended && (
-            <span className="inline-block max-w-full truncate rounded bg-[#0F5132] px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-white">
+            <span className="inline-block max-w-full rounded bg-[#0F5132] px-1 py-0.5 text-[10px] leading-tight font-bold tracking-tight text-white sm:px-1.5">
               Recommended
             </span>
           )}
           {isImpact && (
-            <span className="inline-block max-w-full truncate rounded bg-[#FFD166] px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-[#1F1400]">
+            <span className="inline-block max-w-full rounded bg-[#FFD166] px-1 py-0.5 text-[10px] leading-tight font-bold tracking-tight text-[#1F1400] sm:px-1.5">
               Impact
             </span>
           )}

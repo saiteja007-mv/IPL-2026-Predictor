@@ -142,7 +142,7 @@ export function Deck({
     : null;
 
   return (
-    <div className="rounded-2xl bg-[#1F3B4D] p-4 text-white shadow-md">
+    <div className="rounded-2xl bg-[#1F3B4D] p-2.5 text-white shadow-md sm:p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-[family-name:var(--font-heading)] text-lg font-extrabold tracking-tight">
           {teamCode} Playing XI
@@ -171,7 +171,7 @@ export function Deck({
 
       {/* Playing XI grid + Impact Player slot */}
       <section aria-label={`${teamCode} Playing XI`}>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-2 items-stretch gap-2 lg:grid-cols-3">
           {xiPlayers.map((player, idx) => {
             const nameId = `${baseId}-xi-${idx}`;
             return (
@@ -221,7 +221,7 @@ export function Deck({
                 <span className="block text-[11px] font-bold text-[#FFD166]">
                   Impact player
                 </span>
-                <span className="block truncate text-[15px] font-extrabold text-white">
+                <span className="line-clamp-2 break-words text-[14px] leading-snug font-extrabold text-white sm:text-[15px] sm:leading-tight">
                   {impactLastName ?? "Pick one"}
                 </span>
               </div>
@@ -269,7 +269,7 @@ export function Deck({
         <h3 className="mb-2 font-[family-name:var(--font-heading)] text-sm font-extrabold tracking-wide uppercase text-white/90">
           Bench ({benchPlayers.length})
         </h3>
-        <div className="-mx-1.5 flex gap-2 overflow-x-auto p-1.5 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:p-0">
+        <div className="grid grid-cols-2 items-stretch gap-2 lg:grid-cols-3">
           {benchPlayers.map((player, idx) => {
             const nameId = `${baseId}-bench-${idx}`;
             const shakeMode =
@@ -282,7 +282,7 @@ export function Deck({
               <div
                 key={player.name}
                 data-player-tile={player.name}
-                className="flex min-w-0 w-[168px] shrink-0 items-stretch rounded-lg bg-white shadow-sm sm:w-auto"
+                className="flex min-w-0 items-stretch rounded-lg bg-white shadow-sm"
               >
                 <PlayerCard
                   player={player}

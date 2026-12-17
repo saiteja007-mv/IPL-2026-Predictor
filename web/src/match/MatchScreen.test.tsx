@@ -770,18 +770,26 @@ describe("MatchScreen", () => {
     expect(batBtn.className).toContain("card-focus");
   });
 
-  it("player cards and impact slot button shrink with min-w-0 and truncate long names and role labels", async () => {
+  it("keeps player names, roles, and Recommended badge readable across 2-col and lg:3-col deck grids", async () => {
     vi.useFakeTimers();
     const { squads, venues, predictOut } = makeFixtures();
     const get = vi.fn(async (path: string) =>
       path === "/squads" ? squads : venues,
     );
-    const post = vi.fn(async (path: string) =>
-      path === "/predict" ? predictOut : { player: null },
-    );
+    const post = vi.fn(async (path: string) => {
+      if (path === "/predict") return predictOut;
+      if (path === "/recommend-impact") {
+        return { player: "Karn Sharma" } satisfies RecommendOut;
+      }
+      throw new Error(`Unexpected POST ${path}`);
+    });
 
     render(<MatchScreen get={get} post={post} />);
     await act(async () => {
+      await Promise.resolve();
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(250);
       await Promise.resolve();
     });
 
@@ -795,6 +803,7 @@ describe("MatchScreen", () => {
     expect(suryaBtn.className).toMatch(/\bmin-w-0\b/);
     expect(suryaBtn.className).toMatch(/\bflex-1\b/);
     expect(suryaBtn.className).not.toMatch(/\bw-full\b/);
+    expect(suryaBtn.className).toMatch(/\bcard-focus\b/);
 
     const firstNameEl = within(suryaBtn).getByText("Suryakumar");
     const lastNameEl = within(suryaBtn).getByText("Yadav");
@@ -802,36 +811,68 @@ describe("MatchScreen", () => {
     const ratingEl = within(suryaBtn).getByText("92");
 
     expect(firstNameEl.className).toMatch(/\btruncate\b/);
-    expect(lastNameEl.className).toMatch(/\btruncate\b/);
+    expect(lastNameEl.className).toMatch(/\bline-clamp-2\b/);
+    expect(lastNameEl.className).toMatch(/\bbreak-words\b/);
+    expect(lastNameEl.className).not.toMatch(/\btruncate\b/);
     expect(roleEl.className).toMatch(/\bmin-w-0\b/);
-    expect(roleEl.className).toMatch(/\btruncate\b/);
+    expect(roleEl.className).not.toMatch(/\btruncate\b/);
     expect(ratingEl.className).toMatch(/\bshrink-0\b/);
 
-    // Check tile wrapper and 44px sibling View stats button
+    // All five role labels render in full without truncate
+    for (const roleText of ["Bat", "Keeper", "All-round", "Pace", "Spin"]) {
+      const roleNodes = within(xiSection).getAllByText(roleText);
+      expect(roleNodes.length).toBeGreaterThan(0);
+      for (const node of roleNodes) {
+        expect(node.className).not.toMatch(/\btruncate\b/);
+      }
+    }
+
+    // Check XI grid parent and tile wrapper + 44px sibling View stats button
     const suryaTile = suryaBtn.closest("[data-player-tile]") as HTMLElement;
     expect(suryaTile.className).toMatch(/\bmin-w-0\b/);
     expect(suryaTile.className).not.toMatch(/\boverflow-(?:hidden|clip)\b/);
+    const xiGrid = suryaTile.parentElement as HTMLElement;
+    expect(xiGrid).toHaveClass("grid", "grid-cols-2", "lg:grid-cols-3");
+    expect(xiGrid.className).not.toMatch(/\b(?:sm|md):grid-cols-3\b/);
+
     const statsBtn = within(suryaTile).getByRole("button", {
       name: /View stats/i,
     });
     expect(statsBtn).toHaveClass("min-h-[44px]", "min-w-[44px]", "shrink-0");
+    expect(statsBtn).toHaveClass("card-focus");
 
-    // Check a bench PlayerCard and its wrapper
+    // Check bench grid parent, bench PlayerCard, and Recommended badge
     const benchCard = within(benchSection).getByRole("button", {
       name: /Karn Sharma/i,
     });
     expect(benchCard).toHaveClass("min-w-0", "flex-1");
     expect(benchCard).not.toHaveClass("w-full");
+    const benchLastNameEl = within(benchCard).getByText("Sharma");
+    expect(benchLastNameEl).toHaveClass("line-clamp-2", "break-words");
+    expect(benchLastNameEl).not.toHaveClass("truncate");
+
+    const recommendedBadge = within(benchCard).getByText("Recommended");
+    expect(recommendedBadge.textContent).toBe("Recommended");
+    expect(recommendedBadge.className).not.toMatch(/\btruncate\b/);
+    expect(recommendedBadge.parentElement).toHaveClass("flex-col");
+
     const benchTile = benchCard.closest("[data-player-tile]") as HTMLElement;
     expect(benchTile).toHaveClass("min-w-0");
     expect(benchTile.className).not.toMatch(/\boverflow-(?:hidden|clip)\b/);
+    const benchGrid = benchTile.parentElement as HTMLElement;
+    expect(benchGrid).toHaveClass("grid", "grid-cols-2", "lg:grid-cols-3");
+    expect(benchGrid.className).not.toMatch(/\b(?:sm|md):grid-cols-3\b/);
 
     // Check Impact slot button (empty and filled) and Clear impact button
     const impactBtn = screen.getByRole("button", {
       name: /Impact player slot/i,
     });
     expect(impactBtn).toHaveClass("min-w-0", "flex-1");
-    expect(within(impactBtn).getByText("Pick one")).toHaveClass("truncate");
+    expect(within(impactBtn).getByText("Pick one")).toHaveClass(
+      "line-clamp-2",
+      "break-words",
+    );
+    expect(within(impactBtn).getByText("Pick one")).not.toHaveClass("truncate");
     expect(impactBtn.parentElement).toHaveClass("min-w-0");
     expect(impactBtn.parentElement?.className ?? "").not.toMatch(
       /\boverflow-(?:hidden|clip)\b/,
@@ -842,7 +883,13 @@ describe("MatchScreen", () => {
     const filledImpactBtn = screen.getByRole("button", {
       name: /Impact player slot, Karn Sharma/i,
     });
-    expect(within(filledImpactBtn).getByText("Sharma")).toHaveClass("truncate");
+    expect(within(filledImpactBtn).getByText("Sharma")).toHaveClass(
+      "line-clamp-2",
+      "break-words",
+    );
+    expect(within(filledImpactBtn).getByText("Sharma")).not.toHaveClass(
+      "truncate",
+    );
     const clearBtn = screen.getByRole("button", {
       name: /Clear impact player/i,
     });
