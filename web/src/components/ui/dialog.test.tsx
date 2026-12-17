@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { Button } from "./button"
+import { Button } from "./button";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
 
-function open(children: React.ReactNode) {
+function open(children?: React.ReactNode) {
   render(
     <Dialog open>
       <DialogContent showCloseButton={false}>
@@ -15,62 +15,68 @@ function open(children: React.ReactNode) {
   return screen.getByRole("dialog");
 }
 
+const btn = (name: string) => screen.getByRole("button", { name });
+
+// fireEvent returns false when the handler called preventDefault, i.e. the
+// trap acted. jsdom never moves focus itself, so focus changes are the trap's.
+const tab = (el: Element, shiftKey = false) =>
+  fireEvent.keyDown(el, { key: "Tab", shiftKey });
+
 describe("DialogContent focus trap", () => {
-  it("wraps Tab and Shift+Tab at the ends", () => {
+  it("wraps Tab from the last control to the first, and Shift+Tab back", () => {
     const dialog = open(
       <>
         <button>One</button>
         <button>Two</button>
       </>,
     );
-    const one = screen.getByRole("button", { name: "One" });
-    const two = screen.getByRole("button", { name: "Two" });
-    two.focus();
-    fireEvent.keyDown(dialog, { key: "Tab" });
-    expect(one).toHaveFocus();
-    fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
-    expect(two).toHaveFocus();
+    btn("Two").focus();
+    expect(tab(dialog)).toBe(false);
+    expect(btn("One")).toHaveFocus();
+    expect(tab(dialog, true)).toBe(false);
+    expect(btn("Two")).toHaveFocus();
   });
 
-  it("keeps focus on the only control", () => {
-    const dialog = open(<button>Only</button>);
-    const only = screen.getByRole("button", { name: "Only" });
-    only.focus();
-    fireEvent.keyDown(dialog, { key: "Tab" });
-    expect(only).toHaveFocus();
-    fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
-    expect(only).toHaveFocus();
-  });
-
-  it("skips a disabled base-ui Button at the end (Cancel -> Delete busy)", () => {
+  it("leaves Tab alone in the middle (the browser moves focus)", () => {
     const dialog = open(
       <>
-        <Button>Cancel</Button>
-        <Button disabled>Delete</Button>
+        <button>One</button>
+        <button>Two</button>
+        <button>Three</button>
       </>,
     );
-    const cancel = screen.getByRole("button", { name: "Cancel" });
-    cancel.focus();
-    fireEvent.keyDown(dialog, { key: "Tab" });
-    expect(cancel).toHaveFocus();
-    fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
-    expect(cancel).toHaveFocus();
+    btn("Two").focus();
+    expect(tab(dialog)).toBe(true);
+    expect(tab(dialog, true)).toBe(true);
   });
 
-  it("skips a disabled Button at the start", () => {
+  it("disabled Button last: Tab from the real last control wraps to the first", () => {
     const dialog = open(
       <>
-        <Button disabled>First</Button>
-        <Button>Real</Button>
+        <Button>A</Button>
+        <Button>B</Button>
+        <Button disabled>Busy</Button>
       </>,
     );
-    const real = screen.getByRole("button", { name: "Real" });
-    real.focus();
-    fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
-    expect(real).toHaveFocus();
+    btn("B").focus();
+    expect(tab(dialog)).toBe(false);
+    expect(btn("A")).toHaveFocus();
   });
 
-  it("works when the only enabled control sits between disabled and hidden ones", () => {
+  it("disabled Button first: Shift+Tab from the real first control wraps to the last", () => {
+    const dialog = open(
+      <>
+        <Button disabled>Busy</Button>
+        <Button>A</Button>
+        <Button>B</Button>
+      </>,
+    );
+    btn("A").focus();
+    expect(tab(dialog, true)).toBe(false);
+    expect(btn("B")).toHaveFocus();
+  });
+
+  it("one enabled control among disabled, hidden and tabindex=-1 ones: both directions are held on it", () => {
     const dialog = open(
       <>
         <Button disabled>A</Button>
@@ -84,11 +90,17 @@ describe("DialogContent focus trap", () => {
         <Button disabled>Z</Button>
       </>,
     );
-    const mid = screen.getByRole("button", { name: "Mid" });
-    mid.focus();
-    fireEvent.keyDown(dialog, { key: "Tab" });
-    expect(mid).toHaveFocus();
-    fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
-    expect(mid).toHaveFocus();
+    btn("Mid").focus();
+    expect(tab(dialog)).toBe(false);
+    expect(btn("Mid")).toHaveFocus();
+    expect(tab(dialog, true)).toBe(false);
+    expect(btn("Mid")).toHaveFocus();
+  });
+
+  it("with nothing tabbable it does not throw and keeps focus in the dialog", () => {
+    const dialog = open(<Button disabled>Only</Button>);
+    expect(() => tab(dialog)).not.toThrow();
+    expect(tab(dialog, true)).toBe(false);
+    expect(dialog.contains(document.activeElement)).toBe(true);
   });
 });
