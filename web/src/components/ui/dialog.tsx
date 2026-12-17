@@ -39,8 +39,18 @@ function DialogOverlay({
   )
 }
 
-const TABBABLE =
-  'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+const FOCUSABLE =
+  'a[href],button,input,select,textarea,summary,[tabindex],[contenteditable="true"]'
+
+// base-ui's <Button disabled> keeps tabindex="0", so check state, not selectors.
+function isTabbable(el: HTMLElement): boolean {
+  if (el.tabIndex < 0) return false
+  if (el.matches(":disabled") || el.closest("fieldset:disabled")) return false
+  if (el instanceof HTMLInputElement && el.type === "hidden") return false
+  if (el.closest("[hidden],[inert]")) return false
+  const style = getComputedStyle(el)
+  return style.display !== "none" && style.visibility !== "hidden"
+}
 
 /**
  * Keep Tab inside the dialog. base-ui's focus guards alone let focus fall to
@@ -50,7 +60,9 @@ const TABBABLE =
 function trapTab(e: React.KeyboardEvent<HTMLElement>) {
   if (e.key !== "Tab") return
   const root = e.currentTarget
-  const items = Array.from(root.querySelectorAll<HTMLElement>(TABBABLE))
+  const items = Array.from(
+    root.querySelectorAll<HTMLElement>(FOCUSABLE),
+  ).filter(isTabbable)
   const active = document.activeElement
   if (items.length === 0) {
     e.preventDefault()
