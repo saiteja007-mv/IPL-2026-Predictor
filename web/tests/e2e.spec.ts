@@ -8,6 +8,7 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 // Tests tagged @readonly never write anything, so a smoke run can use
 // `--grep @readonly` against production.
 
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 const OSM = "© OpenStreetMap contributors";
 const SIGN_IN_TO_SAVE = "Sign in to save predictions.";
 const STALE = "Can't reach the prediction server. Showing the last result.";
@@ -59,10 +60,9 @@ async function mockBackend(page: Page): Promise<SavedRow[]> {
     return route.fulfill({ status: 204, headers });
   });
 
-  await page.route(/\/history(\/|$|\?)/, async (route) => {
+  // Only the API origin: web-origin /history requests (page, RSC fetches) go through.
+  await page.route(`${API_ORIGIN}/history**`, async (route) => {
     const req = route.request();
-    // The History page itself is also /history: only answer the API calls.
-    if (req.resourceType() === "document") return route.fallback();
     const headers = cors(route);
     if (req.method() === "OPTIONS") {
       return route.fulfill({ status: 204, headers });
@@ -110,6 +110,20 @@ async function pickTeams(page: Page, team1: string, team2: string) {
 const tile = (page: Page, name: string) =>
   page.locator(`[data-player-tile="${name}"]`).getByRole("button").first();
 
+const OVERSEAS = '[data-player-tile]:has([title="Overseas player"])';
+const INDIAN = '[data-player-tile]:not(:has([title="Overseas player"]))';
+
+/** First player tile name in a region, found from the rendered page. */
+async function firstTile(page: Page, region: string, selector: string) {
+  const name = await page
+    .getByRole("region", { name: region })
+    .locator(selector)
+    .first()
+    .getAttribute("data-player-tile");
+  expect(name, `a player matching ${selector} in ${region}`).toBeTruthy();
+  return name!;
+}
+
 test("picking RCB v KKR changes the win chance @readonly", async ({ page }) => {
   await openMatch(page);
   const first = await page.getByTestId("score-team1").innerText();
@@ -137,30 +151,41 @@ test("swapping a card moves the player into the XI @readonly", async ({ page }) 
   await pickTeams(page, "RCB", "KKR");
 
   const xi = page.getByRole("region", { name: "RCB Playing XI" });
-  await expect(xi.locator('[data-player-tile="Virat Kohli"]')).toBeVisible();
+  const out = await firstTile(page, "RCB Playing XI", INDIAN);
+  const incoming = await firstTile(page, "RCB Bench", INDIAN);
 
-  await tile(page, "Virat Kohli").click();
-  await expect(tile(page, "Virat Kohli")).toHaveAttribute("aria-pressed", "true");
-  await tile(page, "Kanishk Chouhan").click();
+  await tile(page, out).click();
+  await expect(tile(page, out)).toHaveAttribute("aria-pressed", "true");
+  await tile(page, incoming).click();
 
-  await expect(page.getByText("Swapped Virat Kohli out for Kanishk Chouhan.")).toBeVisible();
-  await expect(xi.locator('[data-player-tile="Kanishk Chouhan"]')).toBeVisible();
-  await expect(xi.locator('[data-player-tile="Virat Kohli"]')).toHaveCount(0);
+  await expect(page.getByText(`Swapped ${out} out for ${incoming}.`)).toBeVisible();
+  await expect(xi.locator(`[data-player-tile="${incoming}"]`)).toBeVisible();
+  await expect(xi.locator(`[data-player-tile="${out}"]`)).toHaveCount(0);
 });
 
 test("a 5th overseas player is refused @readonly", async ({ page }) => {
   await openMatch(page);
   await pickTeams(page, "RCB", "KKR");
 
-  // RCB's XI already has four overseas players.
-  await tile(page, "Virat Kohli").click();
-  await tile(page, "Romario Shepherd").click();
+  // Fill the XI with overseas players until it has four, then try a fifth.
+  const xiRegion = page.getByRole("region", { name: "RCB Playing XI" });
+  for (let n = await xiRegion.locator(OVERSEAS).count(); n < 4; n++) {
+    const out = await firstTile(page, "RCB Playing XI", INDIAN);
+    const incoming = await firstTile(page, "RCB Bench", OVERSEAS);
+    await tile(page, out).click();
+    await tile(page, incoming).click();
+    await expect(xiRegion.locator(OVERSEAS)).toHaveCount(n + 1);
+  }
+  const out = await firstTile(page, "RCB Playing XI", INDIAN);
+  const fifth = await firstTile(page, "RCB Bench", OVERSEAS);
+  await tile(page, out).click();
+  await tile(page, fifth).click();
 
   await expect(page.getByText("already has 4 overseas players")).toBeVisible();
   await expect(
     page
       .getByRole("region", { name: "RCB Playing XI" })
-      .locator('[data-player-tile="Romario Shepherd"]'),
+      .locator(`[data-player-tile="${fifth}"]`),
   ).toHaveCount(0);
 });
 
