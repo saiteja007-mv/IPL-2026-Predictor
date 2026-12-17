@@ -239,7 +239,7 @@ function MatchScreenLoaded({
       {/* Mobile-first single column; 2 columns at >= 768px (md:) */}
       <div className="flex flex-col gap-4 md:grid md:grid-cols-12 md:items-start md:gap-6">
         {/* Ground, toss controls & model explanation */}
-        <div className="flex flex-col gap-4 md:col-span-5">
+        <div className="flex min-w-0 flex-col gap-4 md:col-span-5">
           <div className="relative">
             {groundSlot ?? (
               <Field2D
@@ -288,7 +288,7 @@ function MatchScreenLoaded({
         </div>
 
         {/* Squad Deck */}
-        <div className="flex flex-col gap-3 md:col-span-7">
+        <div className="flex min-w-0 flex-col gap-3 md:col-span-7">
           <div
             role="tablist"
             aria-label="Squad decks"

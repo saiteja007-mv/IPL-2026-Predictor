@@ -178,7 +178,7 @@ export function Deck({
               <div
                 key={player.name}
                 data-player-tile={player.name}
-                className="flex items-stretch rounded-lg bg-white shadow-sm"
+                className="flex min-w-0 items-stretch rounded-lg bg-white shadow-sm"
               >
                 <PlayerCard
                   player={player}
@@ -200,7 +200,7 @@ export function Deck({
           })}
 
           {/* 12th slot: Impact player */}
-          <div className="relative flex items-stretch rounded-lg border-2 border-dashed border-[#FFD166] bg-[#162C3B]">
+          <div className="relative flex min-w-0 items-stretch rounded-lg border-2 border-dashed border-[#FFD166] bg-[#162C3B]">
             <button
               type="button"
               aria-pressed={selected === IMPACT_SLOT}
@@ -212,12 +212,12 @@ export function Deck({
               onClick={handleSelectImpactSlot}
               onKeyDown={handleImpactSlotKeyDown}
               className={[
-                "focus-visible:relative focus-visible:z-10 flex min-h-[76px] flex-1 cursor-pointer flex-col justify-between border-l-[6px] border-l-[#FFD166] px-2.5 py-2 text-left font-[family-name:var(--font-heading)] text-white",
+                "focus-visible:relative focus-visible:z-10 flex min-h-[76px] min-w-0 flex-1 cursor-pointer flex-col justify-between border-l-[6px] border-l-[#FFD166] px-2.5 py-2 text-left font-[family-name:var(--font-heading)] text-white",
                 impactPlayer ? "rounded-l-md" : "rounded-md",
                 selected === IMPACT_SLOT ? "bg-white/15" : "hover:bg-white/10",
               ].join(" ")}
             >
-              <div>
+              <div className="w-full min-w-0">
                 <span className="block text-[11px] font-bold text-[#FFD166]">
                   Impact player
                 </span>
@@ -282,7 +282,7 @@ export function Deck({
               <div
                 key={player.name}
                 data-player-tile={player.name}
-                className="flex w-[168px] shrink-0 items-stretch rounded-lg bg-white shadow-sm sm:w-auto"
+                className="flex min-w-0 w-[168px] shrink-0 items-stretch rounded-lg bg-white shadow-sm sm:w-auto"
               >
                 <PlayerCard
                   player={player}

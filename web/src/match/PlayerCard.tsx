@@ -88,7 +88,7 @@ export function PlayerCard({
       data-role={player.role}
       style={{ borderLeftColor: color }}
       className={[
-        "card-focus relative flex min-h-[76px] w-full flex-1 cursor-pointer flex-col justify-between",
+        "card-focus relative flex min-h-[76px] min-w-0 flex-1 cursor-pointer flex-col justify-between",
         "rounded-l-lg border-l-[6px] bg-white px-2.5 py-2 text-left font-[family-name:var(--font-heading)] text-[#0D1B24]",
         "transition-transform focus-visible:relative focus-visible:z-10",
         selected ? "-translate-y-0.5 ring-3 ring-[#FFD166]" : "",
@@ -97,7 +97,7 @@ export function PlayerCard({
         .filter(Boolean)
         .join(" ")}
     >
-      <div className="pr-7">
+      <div className="w-full min-w-0 pr-7">
         <span id={nameId} className="sr-only">
           {player.name}
         </span>
@@ -126,22 +126,24 @@ export function PlayerCard({
         </span>
       )}
 
-      <div className="mt-1.5 flex items-end justify-between gap-1">
-        <span className="text-[11px] font-bold text-[#334155]">{label}</span>
-        <span className="text-lg leading-none font-black tabular-nums text-[#0D1B24]">
+      <div className="mt-1.5 flex w-full min-w-0 items-end justify-between gap-1">
+        <span className="min-w-0 truncate text-[11px] font-bold text-[#334155]">
+          {label}
+        </span>
+        <span className="shrink-0 text-lg leading-none font-black tabular-nums text-[#0D1B24]">
           {ratingText}
         </span>
       </div>
 
       {(recommended || isImpact) && (
-        <div className="mt-1.5 flex flex-wrap gap-1">
+        <div className="mt-1.5 flex w-full min-w-0 flex-wrap gap-1">
           {recommended && (
-            <span className="inline-block rounded bg-[#0F5132] px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-white">
+            <span className="inline-block max-w-full truncate rounded bg-[#0F5132] px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-white">
               Recommended
             </span>
           )}
           {isImpact && (
-            <span className="inline-block rounded bg-[#FFD166] px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-[#1F1400]">
+            <span className="inline-block max-w-full truncate rounded bg-[#FFD166] px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-[#1F1400]">
               Impact
             </span>
           )}

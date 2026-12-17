@@ -769,4 +769,83 @@ describe("MatchScreen", () => {
     const batBtn = screen.getByRole("button", { name: "Bat" });
     expect(batBtn.className).toContain("card-focus");
   });
+
+  it("player cards and impact slot button shrink with min-w-0 and truncate long names and role labels", async () => {
+    vi.useFakeTimers();
+    const { squads, venues, predictOut } = makeFixtures();
+    const get = vi.fn(async (path: string) =>
+      path === "/squads" ? squads : venues,
+    );
+    const post = vi.fn(async (path: string) =>
+      path === "/predict" ? predictOut : { player: null },
+    );
+
+    render(<MatchScreen get={get} post={post} />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const xiSection = screen.getByRole("region", { name: /Playing XI/i });
+    const benchSection = screen.getByRole("region", { name: /Bench/i });
+
+    // Check an XI PlayerCard with a long name ("Suryakumar Yadav")
+    const suryaBtn = within(xiSection).getByRole("button", {
+      name: /Suryakumar Yadav/i,
+    });
+    expect(suryaBtn.className).toMatch(/\bmin-w-0\b/);
+    expect(suryaBtn.className).toMatch(/\bflex-1\b/);
+    expect(suryaBtn.className).not.toMatch(/\bw-full\b/);
+
+    const firstNameEl = within(suryaBtn).getByText("Suryakumar");
+    const lastNameEl = within(suryaBtn).getByText("Yadav");
+    const roleEl = within(suryaBtn).getByText("Bat");
+    const ratingEl = within(suryaBtn).getByText("92");
+
+    expect(firstNameEl.className).toMatch(/\btruncate\b/);
+    expect(lastNameEl.className).toMatch(/\btruncate\b/);
+    expect(roleEl.className).toMatch(/\bmin-w-0\b/);
+    expect(roleEl.className).toMatch(/\btruncate\b/);
+    expect(ratingEl.className).toMatch(/\bshrink-0\b/);
+
+    // Check tile wrapper and 44px sibling View stats button
+    const suryaTile = suryaBtn.closest("[data-player-tile]") as HTMLElement;
+    expect(suryaTile.className).toMatch(/\bmin-w-0\b/);
+    expect(suryaTile.className).not.toMatch(/\boverflow-(?:hidden|clip)\b/);
+    const statsBtn = within(suryaTile).getByRole("button", {
+      name: /View stats/i,
+    });
+    expect(statsBtn).toHaveClass("min-h-[44px]", "min-w-[44px]", "shrink-0");
+
+    // Check a bench PlayerCard and its wrapper
+    const benchCard = within(benchSection).getByRole("button", {
+      name: /Karn Sharma/i,
+    });
+    expect(benchCard).toHaveClass("min-w-0", "flex-1");
+    expect(benchCard).not.toHaveClass("w-full");
+    const benchTile = benchCard.closest("[data-player-tile]") as HTMLElement;
+    expect(benchTile).toHaveClass("min-w-0");
+    expect(benchTile.className).not.toMatch(/\boverflow-(?:hidden|clip)\b/);
+
+    // Check Impact slot button (empty and filled) and Clear impact button
+    const impactBtn = screen.getByRole("button", {
+      name: /Impact player slot/i,
+    });
+    expect(impactBtn).toHaveClass("min-w-0", "flex-1");
+    expect(within(impactBtn).getByText("Pick one")).toHaveClass("truncate");
+    expect(impactBtn.parentElement).toHaveClass("min-w-0");
+    expect(impactBtn.parentElement?.className ?? "").not.toMatch(
+      /\boverflow-(?:hidden|clip)\b/,
+    );
+
+    fireEvent.click(impactBtn);
+    fireEvent.click(benchCard);
+    const filledImpactBtn = screen.getByRole("button", {
+      name: /Impact player slot, Karn Sharma/i,
+    });
+    expect(within(filledImpactBtn).getByText("Sharma")).toHaveClass("truncate");
+    const clearBtn = screen.getByRole("button", {
+      name: /Clear impact player/i,
+    });
+    expect(clearBtn).toHaveClass("min-h-[44px]", "min-w-[44px]", "shrink-0");
+  });
 });
