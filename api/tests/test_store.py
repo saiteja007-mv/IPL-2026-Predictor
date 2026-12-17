@@ -51,10 +51,65 @@ def test_store_keeps_old_bundle_when_reload_fails(tmp_path):
     s = ArtifactStore(root, clock=clock)
     first = s.get()
     model.write_bytes(b"half-written")
-    bump(model, 1_000_000_000_000_000_001)
+    bump(model, 1_000_000_000_000_001_000)
     clock.advance(61)
     assert s.get() is first
     model.write_bytes(good)
-    bump(model, 1_000_000_000_000_000_002)
+    bump(model, 1_000_000_000_000_002_000)
     clock.advance(61)
+    assert s.get() is not first
+
+
+def test_store_discards_torn_reload(tmp_path, monkeypatch):
+    import api.store as store_mod
+
+    root, clock = _copy(tmp_path), Clock()
+    model = root / "Models/xgb_model.pkl"
+    s = ArtifactStore(root, clock=clock)
+    first = s.get()
+    real, calls = store_mod.load_bundle, []
+
+    def torn(r):
+        b = real(r)
+        if not calls:  # nightly write lands mid-load, first attempt only
+            bump(model, 1_000_000_000_000_005_000)
+        calls.append(1)
+        return b
+
+    monkeypatch.setattr(store_mod, "load_bundle", torn)
+    bump(model, 1_000_000_000_000_004_000)
+    clock.advance(61)
+    assert s.get() is first
+    clock.advance(61)
+    assert s.get() is not first
+
+
+def test_get_does_not_block_during_reload(tmp_path, monkeypatch):
+    import threading
+    import time
+
+    import api.store as store_mod
+
+    root, clock = _copy(tmp_path), Clock()
+    s = ArtifactStore(root, clock=clock)
+    first = s.get()
+    real = store_mod.load_bundle
+    entered, release = threading.Event(), threading.Event()
+
+    def slow(r):
+        entered.set()
+        release.wait(5)
+        return real(r)
+
+    monkeypatch.setattr(store_mod, "load_bundle", slow)
+    bump(root / "Models/xgb_model.pkl", 1_000_000_000_000_006_000)
+    clock.advance(61)
+    t = threading.Thread(target=s.get)
+    t.start()
+    assert entered.wait(5)
+    t0 = time.monotonic()
+    assert s.get() is first
+    assert time.monotonic() - t0 < 0.5
+    release.set()
+    t.join()
     assert s.get() is not first

@@ -21,6 +21,7 @@ class ArtifactStore:
         self._hash = model_file_hash(self._root)
         self.loaded_at = datetime.now(timezone.utc)
         self._last_check = clock()
+        self._reloading = False
 
     @property
     def hash(self) -> str:
@@ -28,20 +29,33 @@ class ArtifactStore:
 
     def get(self) -> Bundle:
         with self._lock:
-            if self._clock() - self._last_check >= self._interval:
-                self._last_check = self._clock()
-                self._maybe_reload()
-            return self._bundle
+            now = self._clock()
+            if self._reloading or now - self._last_check < self._interval:
+                return self._bundle
+            self._reloading = True
+            self._last_check = now
+        try:
+            self._maybe_reload()
+        finally:
+            with self._lock:
+                self._reloading = False
+        return self._bundle
 
     def _maybe_reload(self) -> None:
+        # The load runs outside the lock so concurrent get() calls keep serving the old bundle.
+        # ponytail: old and new bundles are both resident during a load; ceiling is 2x bundle RSS.
         try:
-            h = model_file_hash(self._root)
-            if h == self._hash:
+            before = model_file_hash(self._root)
+            if before == self._hash:
                 return
-            new = load_bundle(self._root)  # fully built before the swap
+            new = load_bundle(self._root)
+            if model_file_hash(self._root) != before:
+                log.warning("artifacts changed during reload; discarding, retrying next interval")
+                return
         except Exception:
             # Keep the old bundle and old hash so the next interval retries.
             log.exception("artifact reload failed; serving previous bundle")
             return
-        self._bundle, self._hash = new, h
-        self.loaded_at = datetime.now(timezone.utc)
+        with self._lock:
+            self._bundle, self._hash = new, before
+            self.loaded_at = datetime.now(timezone.utc)
