@@ -3,12 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from ipl_core.artifacts import Bundle
 
+from .deps import get_bundle
+from .routes_catalog import router as catalog_router
 from .settings import Settings
 from .store import ArtifactStore
-
-
-def get_bundle(request: Request) -> Bundle:
-    return request.app.state.store.get()
 
 
 def _rss_mb() -> float | None:
@@ -33,6 +31,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
+
+    app.include_router(catalog_router)
 
     @app.get("/health")
     def health(request: Request, bundle: Bundle = Depends(get_bundle)):
