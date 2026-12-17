@@ -1,0 +1,15 @@
+[Unit]
+Description=Pull the latest IPL main release and restart the API if code changed
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=opc
+# SELinux is Enforcing: uv, its Pythons and its cache all live under /opt/ipl, not in $HOME.
+Environment=PATH=/opt/ipl/bin:/usr/local/bin:/usr/bin:/bin
+Environment=UV_PYTHON_INSTALL_DIR=/opt/ipl/python
+Environment=UV_CACHE_DIR=/opt/ipl/uv-cache
+# Run from a stable path, not from inside a release. No NoNewPrivileges here: pull.sh uses sudo.
+ExecStart=/opt/ipl/bin/pull.sh
+TimeoutStartSec=600

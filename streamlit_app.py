@@ -8,7 +8,6 @@ Requires: trained model artifacts in Models/ (run training.ipynb first)
 import os
 import re
 import json
-import pickle
 import logging
 import datetime
 import streamlit as st
@@ -17,7 +16,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 from collections import defaultdict
-from difflib import SequenceMatcher
 from pathlib import Path
 
 try:
@@ -146,107 +144,28 @@ st.markdown("""
 # ============================================================
 # Team Data
 # ============================================================
-TEAMS = {
-    "Mumbai Indians": "MI",
-    "Chennai Super Kings": "CSK",
-    "Royal Challengers Bengaluru": "RCB",
-    "Kolkata Knight Riders": "KKR",
-    "Delhi Capitals": "DC",
-    "Sunrisers Hyderabad": "SRH",
-    "Rajasthan Royals": "RR",
-    "Punjab Kings": "PK",
-    "Lucknow Super Giants": "LSG",
-    "Gujarat Titans": "GT",
-}
-
-VENUES = [
-    "Wankhede Stadium",
-    "MA Chidambaram Stadium",
-    "M Chinnaswamy Stadium",
-    "Eden Gardens",
-    "Arun Jaitley Stadium",
-    "Rajiv Gandhi International Stadium",
-    "Sawai Mansingh Stadium",
-    "Maharaja Yadavindra Singh Stadium",
-    "BRSABV Ekana Cricket Stadium",
-    "Narendra Modi Stadium",
-    "Shaheed Veer Narayan Singh International Cricket Stadium",
-    "HPCA Cricket Stadium",
-    "ACA Cricket Stadium",
-]
-
-HOME_GROUNDS = {
-    "MI": "Wankhede Stadium",
-    "CSK": "MA Chidambaram Stadium",
-    "RCB": "M Chinnaswamy Stadium",
-    "KKR": "Eden Gardens",
-    "DC": "Arun Jaitley Stadium",
-    "SRH": "Rajiv Gandhi International Stadium",
-    "RR": "Sawai Mansingh Stadium",
-    "PK": "Maharaja Yadavindra Singh Stadium",
-    "LSG": "BRSABV Ekana Cricket Stadium",
-    "GT": "Narendra Modi Stadium",
-}
-
-# Secondary home venues (also count as "home" for these teams)
-SECONDARY_GROUNDS = {
-    "RCB": "Shaheed Veer Narayan Singh International Cricket Stadium",
-    "PK": "HPCA Cricket Stadium",
-    "RR": "ACA Cricket Stadium",
-}
+from ipl_core import artifacts as _core_artifacts  # noqa: E402  (shared with the FastAPI back end)
+from ipl_core import names as _core_names  # noqa: E402
+from ipl_core import points_table as _core_points_table  # noqa: E402
+from ipl_core.constants import ELO_K_FACTOR, TEAMS, TEAM_SHORT, VENUES  # noqa: E402
+from ipl_core.features import apply_impact_substitution, team_bats_first  # noqa: E402
+from ipl_core.names import infer_player_role, resolve_player_name  # noqa: E402
+from ipl_core.points_table import _resolve_inning_team  # noqa: E402
+from ipl_core.predict import predict_match, recommend_impact_player  # noqa: E402
 
 # Overseas (non-Indian) players per team — max 4 allowed in playing XI.
 # Filled from Datasets/ipl_2027_squads.json where the squads load.
 OVERSEAS_PLAYERS = {}
 
 LOGO_DIR = "IPL Team logos/processed"
-SUPPLEMENTAL_PROFILES_PATH = "Datasets/player_2027_supplemental_profiles.csv"  # written by build_player_stats.py
-
-DEFAULT_STATS = {
-    "batting_sr": 120.0,
-    "bowling_econ": 8.0,
-    "experience": 0,
-    "avg_runs": 20.0,
-    "batting_innings": 0,
-    "bowling_innings": 0,
-    "balls_bowled": 0,
-    "wickets": 0,
-}
-
-
-def iter_player_name_variants(short_name=None, full_name=None):
-    """Generate common lookup variants for a player name."""
-    variants = set()
-
-    for raw_name in (short_name, full_name):
-        if pd.notna(raw_name) and str(raw_name).strip():
-            variants.add(str(raw_name).strip())
-
-    if pd.notna(full_name) and str(full_name).strip():
-        parts = str(full_name).strip().split()
-        if len(parts) >= 2:
-            variants.add(f"{parts[0]} {parts[-1]}")
-        if len(parts) >= 3:
-            for mid in parts[1:-1]:
-                variants.add(f"{parts[0]} {mid}")
-                variants.add(f"{mid} {parts[-1]}")
-            for start in range(1, len(parts) - 1):
-                variants.add(" ".join(parts[start:]))
-        if len(parts) >= 4:
-            for i in range(len(parts) - 1):
-                variants.add(f"{parts[i]} {parts[i+1]}")
-
-    return sorted(v.strip() for v in variants if v and v.strip())
-
 
 # ============================================================
 # Live Data Update — fetch new IPL 2026 results from CricAPI
 # ============================================================
 CRICAPI_BASE = "https://api.cricapi.com/v1"
-CRICAPI_KEY = os.environ.get("CRICAPI_KEY", "7cd7438d-0e3b-4a25-8520-b34baff42e77")
+CRICAPI_KEY = os.environ.get("CRICAPI_KEY", "")
 IPL_2026_SERIES_ID = "87c62aac-bc3c-4738-ab93-19da0690488f"
 UPDATE_LOG_PATH = Path("Datasets/update_log.json")
-ELO_K_FACTOR = 32
 
 _update_log = logging.getLogger("live_update")
 
@@ -292,6 +211,8 @@ def check_for_new_matches() -> dict:
     Returns {new_count, last_updated, api_available}.
     """
     result = {"new_count": 0, "last_updated": None, "api_available": False}
+    if not CRICAPI_KEY:
+        return result
 
     # Load processed IDs
     processed_ids = set()
@@ -459,156 +380,11 @@ def run_live_update(alias_map: dict) -> int:
 
 
 # ── Points Table ──────────────────────────────────────────────
-TEAM_SHORT = {
-    "Royal Challengers Bengaluru": "RCB", "Mumbai Indians": "MI",
-    "Chennai Super Kings": "CSK", "Delhi Capitals": "DC",
-    "Kolkata Knight Riders": "KKR", "Sunrisers Hyderabad": "SRH",
-    "Rajasthan Royals": "RR", "Punjab Kings": "PK",
-    "Lucknow Super Giants": "LSG", "Gujarat Titans": "GT",
-}
-# Reverse lookup + lowercase variants for fuzzy inning name resolution
-_TEAM_RESOLVE = {}
-for full, code in TEAM_SHORT.items():
-    _TEAM_RESOLVE[full] = code
-    _TEAM_RESOLVE[full.lower()] = code
-    _TEAM_RESOLVE[code] = code
-    _TEAM_RESOLVE[code.lower()] = code
-
-
-def _resolve_inning_team(inning_name: str, team1: str, team2: str) -> str:
-    """Resolve possibly corrupted inning team name to a canonical code."""
-    name = inning_name.strip()
-    # Direct lookup
-    if name in _TEAM_RESOLVE:
-        return _TEAM_RESOLVE[name]
-    # Try lowercase
-    nl = name.lower()
-    if nl in _TEAM_RESOLVE:
-        return _TEAM_RESOLVE[nl]
-    # Fuzzy: check if team1 or team2 name is contained in the inning name
-    t1_code = TEAM_SHORT.get(team1, team1)
-    t2_code = TEAM_SHORT.get(team2, team2)
-    if team1.lower() in nl or t1_code.lower() in nl:
-        return t1_code
-    if team2.lower() in nl or t2_code.lower() in nl:
-        return t2_code
-    return name
-
-
-def _overs_to_decimal(overs) -> float:
-    """Convert cricket overs (e.g. 18.4) to decimal overs (18.667)."""
-    if not isinstance(overs, (int, float)) or overs <= 0:
-        return 0.0
-    full = int(overs)
-    balls = round((overs - full) * 10)
-    return full + balls / 6
-
-
+# Logic lives in ipl_core.points_table; the app keeps its Streamlit cache + TTL.
 @st.cache_data(ttl=3600, show_spinner=False)
 def build_points_table() -> pd.DataFrame:
     """Build IPL 2026 points table from scores JSON with proper NRR."""
-    scores_path = Path("Datasets/ipl_2026_scores.json")
-    if not scores_path.exists():
-        return pd.DataFrame()
-
-    with open(scores_path) as f:
-        matches = json.load(f)
-
-    if not matches:
-        return pd.DataFrame()
-
-    teams = {}
-    for code in ["RCB", "MI", "CSK", "DC", "KKR", "SRH", "RR", "PK", "LSG", "GT"]:
-        teams[code] = {
-            "M": 0, "W": 0, "L": 0, "NR": 0, "Pts": 0,
-            "runs_for": 0, "overs_for": 0.0,
-            "runs_against": 0, "overs_against": 0.0,
-        }
-
-    for match in matches:
-        t1_full = match.get("team1", "")
-        t2_full = match.get("team2", "")
-        winner_full = match.get("winner", "")
-        t1 = TEAM_SHORT.get(t1_full, t1_full)
-        t2 = TEAM_SHORT.get(t2_full, t2_full)
-        w_code = TEAM_SHORT.get(winner_full, winner_full)
-
-        if t1 not in teams or t2 not in teams:
-            continue
-
-        teams[t1]["M"] += 1
-        teams[t2]["M"] += 1
-
-        if w_code == t1:
-            teams[t1]["W"] += 1
-            teams[t1]["Pts"] += 2
-            teams[t2]["L"] += 1
-        elif w_code == t2:
-            teams[t2]["W"] += 1
-            teams[t2]["Pts"] += 2
-            teams[t1]["L"] += 1
-        else:
-            teams[t1]["NR"] += 1
-            teams[t2]["NR"] += 1
-            teams[t1]["Pts"] += 1
-            teams[t2]["Pts"] += 1
-
-        # NRR: use innings order (1st = batting first, 2nd = chasing)
-        # ICC NRR rule: if a team is all out, the overs faced count as full 20
-        # NRR = (runs_scored / overs_faced) - (runs_conceded / overs_bowled)
-        # "overs_faced" for a team = actual overs if not all out, else 20
-        # "overs_bowled" by a team = overs the opponent faced (with same all-out rule)
-        innings = match.get("innings", [])
-        if len(innings) >= 2:
-            inn1_code = _resolve_inning_team(innings[0].get("team", ""), t1_full, t2_full)
-            inn2_code = _resolve_inning_team(innings[1].get("team", ""), t1_full, t2_full)
-
-            if inn1_code not in teams:
-                inn1_code = t1
-            if inn2_code not in teams:
-                inn2_code = t2
-            if inn1_code == inn2_code:
-                inn2_code = t2 if inn1_code == t1 else t1
-
-            r1 = innings[0].get("runs", 0)
-            w1 = innings[0].get("wickets", 0)
-            o1_raw = _overs_to_decimal(innings[0].get("overs", 0))
-            # All out = 20 overs for NRR purposes
-            o1 = 20.0 if w1 >= 10 else o1_raw
-
-            r2 = innings[1].get("runs", 0)
-            w2 = innings[1].get("wickets", 0)
-            o2_raw = _overs_to_decimal(innings[1].get("overs", 0))
-            o2 = 20.0 if w2 >= 10 else o2_raw
-
-            if o1 > 0 and o2 > 0:
-                # inn1_code scored r1 in o1 overs, faced bowling from inn2_code
-                teams[inn1_code]["runs_for"] += r1
-                teams[inn1_code]["overs_for"] += o1
-                teams[inn2_code]["runs_against"] += r1
-                teams[inn2_code]["overs_against"] += o1
-
-                # inn2_code scored r2 in o2 overs, faced bowling from inn1_code
-                teams[inn2_code]["runs_for"] += r2
-                teams[inn2_code]["overs_for"] += o2
-                teams[inn1_code]["runs_against"] += r2
-                teams[inn1_code]["overs_against"] += o2
-
-    rows = []
-    for code, s in teams.items():
-        nrr = 0.0
-        if s["overs_for"] > 0 and s["overs_against"] > 0:
-            nrr = (s["runs_for"] / s["overs_for"]) - (s["runs_against"] / s["overs_against"])
-        rows.append({
-            "Team": code, "M": s["M"], "W": s["W"], "L": s["L"],
-            "NR": s["NR"], "Pts": s["Pts"], "NRR": round(nrr, 3),
-        })
-
-    df = pd.DataFrame(rows)
-    df = df.sort_values(["Pts", "NRR"], ascending=[False, False]).reset_index(drop=True)
-    df.index = df.index + 1
-    df.index.name = "#"
-    return df
+    return _core_points_table.build_points_table()
 
 
 # ============================================================
@@ -616,199 +392,30 @@ def build_points_table() -> pd.DataFrame:
 # ============================================================
 def _model_file_hash() -> str:
     """Return a hash of model file modification times to invalidate cache on new artifacts."""
-    import hashlib
-    h = hashlib.md5()
-    for fname in ["xgb_model.pkl", "elo_ratings.pkl", "feature_columns.pkl", "alias_map.pkl", "match_history.pkl"]:
-        p = Path("Models") / fname
-        if p.exists():
-            h.update(str(p.stat().st_mtime_ns).encode())
-    return h.hexdigest()
+    return _core_artifacts.model_file_hash()
 
 
 @st.cache_resource
 def load_model(_hash=None):
     """Load all saved model artifacts."""
-    models_dir = "Models"
-    with open(f"{models_dir}/xgb_model.pkl", "rb") as f:
-        model = pickle.load(f)
-    with open(f"{models_dir}/feature_columns.pkl", "rb") as f:
-        feature_cols = pickle.load(f)
-    with open(f"{models_dir}/elo_ratings.pkl", "rb") as f:
-        elo_ratings = pickle.load(f)
-    with open(f"{models_dir}/alias_map.pkl", "rb") as f:
-        alias_map = pickle.load(f)
-    with open(f"{models_dir}/match_history.pkl", "rb") as f:
-        match_history = pickle.load(f)
-    return model, feature_cols, elo_ratings, alias_map, match_history
+    return _core_artifacts.load_model()
 
 
 @st.cache_resource
 def load_player_stats():
     """Load player stats for lookup."""
-    player_ipl = pd.read_csv("Datasets/player_ipl_stats.csv")
-    player_lifetime = pd.read_csv("Datasets/player_lifetime_stats.csv")
-    supplemental_profiles = (
-        pd.read_csv(SUPPLEMENTAL_PROFILES_PATH) if os.path.exists(SUPPLEMENTAL_PROFILES_PATH) else pd.DataFrame()
-    )
-
-    def build_stats_payload(
-        batting_sr,
-        bowling_econ,
-        experience,
-        avg_runs,
-        batting_innings,
-        bowling_innings,
-        balls_bowled,
-        wickets,
-        use_defaults=False,
-    ):
-        if use_defaults:
-            return {
-                "batting_sr": DEFAULT_STATS["batting_sr"],
-                "bowling_econ": DEFAULT_STATS["bowling_econ"],
-                "experience": experience,
-                "avg_runs": DEFAULT_STATS["avg_runs"],
-                "batting_innings": batting_innings,
-                "bowling_innings": bowling_innings,
-                "balls_bowled": balls_bowled,
-                "wickets": wickets,
-            }
-
-        return {
-            "batting_sr": batting_sr if pd.notna(batting_sr) else 0,
-            "bowling_econ": bowling_econ if pd.notna(bowling_econ) else 0,
-            "experience": experience if pd.notna(experience) else 0,
-            "avg_runs": avg_runs if pd.notna(avg_runs) else 0,
-            "batting_innings": batting_innings if pd.notna(batting_innings) else 0,
-            "bowling_innings": bowling_innings if pd.notna(bowling_innings) else 0,
-            "balls_bowled": balls_bowled if pd.notna(balls_bowled) else 0,
-            "wickets": wickets if pd.notna(wickets) else 0,
-        }
-
-    def attach_stats(store, short_name, full_name, stats):
-        for alias in iter_player_name_variants(short_name, full_name):
-            store[alias] = stats
-
-    ipl_stats = {}
-    for _, row in player_ipl.iterrows():
-        ipl_stats[row["player"]] = build_stats_payload(
-            row["batting_sr"],
-            row["bowling_econ"],
-            row["ipl_experience"],
-            row["avg_runs"],
-            row["matches_batted"],
-            row["matches_bowled"],
-            row["balls_bowled"],
-            row["wickets"],
-        )
-
-    lifetime = {}
-    for _, row in player_lifetime.iterrows():
-        experience = row["overall_matches"] if pd.notna(row["overall_matches"]) else 0
-        batting_innings = row["overall_batting_innings"] if pd.notna(row["overall_batting_innings"]) else 0
-        bowling_innings = row["overall_bowling_innings"] if pd.notna(row["overall_bowling_innings"]) else 0
-        balls_bowled = row["overall_balls_bowled"] if pd.notna(row["overall_balls_bowled"]) else 0
-        wickets = row["overall_wickets"] if pd.notna(row["overall_wickets"]) else 0
-        avg_runs = row["overall_batting_avg"] if pd.notna(row["overall_batting_avg"]) else 0
-
-        has_real_sample = any(v > 0 for v in [experience, batting_innings, bowling_innings, balls_bowled, wickets, avg_runs])
-        stats = build_stats_payload(
-            row["overall_batting_sr"],
-            row["overall_bowling_econ"],
-            experience,
-            avg_runs,
-            batting_innings,
-            bowling_innings,
-            balls_bowled,
-            wickets,
-            use_defaults=not has_real_sample,
-        )
-        attach_stats(lifetime, row["player_name"], row.get("player_full_name"), stats)
-
-    for _, row in supplemental_profiles.iterrows():
-        experience = row["experience"] if "experience" in row and pd.notna(row["experience"]) else 0
-        batting_innings = row["batting_innings"] if "batting_innings" in row and pd.notna(row["batting_innings"]) else 0
-        bowling_innings = row["bowling_innings"] if "bowling_innings" in row and pd.notna(row["bowling_innings"]) else 0
-        balls_bowled = row["balls_bowled"] if "balls_bowled" in row and pd.notna(row["balls_bowled"]) else 0
-        wickets = row["wickets"] if "wickets" in row and pd.notna(row["wickets"]) else 0
-        avg_runs = row["avg_runs"] if "avg_runs" in row and pd.notna(row["avg_runs"]) else 0
-        placeholder = bool(row["is_placeholder"]) if "is_placeholder" in row and pd.notna(row["is_placeholder"]) else False
-
-        stats = build_stats_payload(
-            row["batting_sr"] if "batting_sr" in row else np.nan,
-            row["bowling_econ"] if "bowling_econ" in row else np.nan,
-            experience,
-            avg_runs,
-            batting_innings,
-            bowling_innings,
-            balls_bowled,
-            wickets,
-            use_defaults=placeholder,
-        )
-        attach_stats(lifetime, row["player_name"], row.get("player_full_name"), stats)
-
-    return ipl_stats, lifetime
+    return _core_names.load_player_stats()
 
 
 @st.cache_resource
 def build_name_resolver():
-    """
-    Build mappings to resolve full player names (e.g. "Virat Kohli")
-    to cricsheet format (e.g. "V Kohli").
+    """Build mappings to resolve full player names to cricsheet format."""
+    return _core_names.build_name_resolver()
 
-    Strategy (in order):
-    1. Exact match in ipl_stats / lifetime_stats — already works, skip
-    2. Full name lookup from players-data-updated.csv
-    3. Fuzzy match against all known names
-    """
-    meta = pd.read_csv("Datasets/players-data-updated.csv")
-    player_lifetime = pd.read_csv("Datasets/player_lifetime_stats.csv")
-    supplemental_profiles = (
-        pd.read_csv(SUPPLEMENTAL_PROFILES_PATH) if os.path.exists(SUPPLEMENTAL_PROFILES_PATH) else pd.DataFrame()
-    )
 
-    # Map: lowercase full name -> cricsheet name
-    # e.g. "virat kohli" -> "V Kohli"
-    full_to_cricsheet = {}
-    for _, row in meta.iterrows():
-        cricsheet = row["player_name"]
-        full_name = row["player_full_name"]
-        if pd.notna(full_name) and pd.notna(cricsheet):
-            for alias in iter_player_name_variants(cricsheet, full_name):
-                full_to_cricsheet[alias.lower()] = cricsheet
-
-    # Add mappings from lifetime stats for players absent from players-data-updated.csv
-    for _, row in player_lifetime.iterrows():
-        cricsheet = row["player_name"]
-        full_name = row.get("player_full_name")
-        if pd.notna(cricsheet):
-            for alias in iter_player_name_variants(cricsheet, full_name):
-                full_to_cricsheet.setdefault(alias.lower(), cricsheet)
-
-    # Add supplemental mappings for 2026 players missing historical records
-    for _, row in supplemental_profiles.iterrows():
-        cricsheet = row["player_name"]
-        full_name = row.get("player_full_name")
-        if pd.notna(cricsheet):
-            for alias in iter_player_name_variants(cricsheet, full_name):
-                full_to_cricsheet.setdefault(alias.lower(), cricsheet)
-
-    # IPL 2027 squad map (person-id verified by build_player_stats.py) wins over the looser maps above
-    if os.path.exists("Datasets/ipl_2027_name_map.csv"):
-        name_map = pd.read_csv("Datasets/ipl_2027_name_map.csv").dropna(subset=["cricsheet_name"])
-        for _, row in name_map.iterrows():
-            full_to_cricsheet[row["full_name"].strip().lower()] = row["cricsheet_name"].strip()
-
-    # Load IPL 2026 specific name mappings (covers new/uncapped players)
-    name_map_path = "Datasets/ipl_2026_name_map.csv"
-    if os.path.exists(name_map_path):
-        name_map = pd.read_csv(name_map_path)
-        for _, row in name_map.iterrows():
-            key = row["full_name"].strip().lower()
-            if key not in full_to_cricsheet:
-                full_to_cricsheet[key] = row["cricsheet_name"].strip()
-
-    return full_to_cricsheet, meta
+def build_player_meta_lookup(players_meta):
+    """Create a lowercase name -> batting/bowling style lookup."""
+    return _core_names.build_player_meta_lookup(players_meta)
 
 
 # ============================================================
@@ -825,130 +432,6 @@ ROLE_LABELS = {
     "bowler": "bowler",
     "all_rounder": "all-rounder",
 }
-
-
-def build_player_meta_lookup(players_meta):
-    """Create a lowercase name -> batting/bowling style lookup."""
-    player_lifetime = pd.read_csv("Datasets/player_lifetime_stats.csv")
-    supplemental_profiles = (
-        pd.read_csv(SUPPLEMENTAL_PROFILES_PATH) if os.path.exists(SUPPLEMENTAL_PROFILES_PATH) else pd.DataFrame()
-    )
-
-    lookup = {}
-    meta_sources = [players_meta, player_lifetime, supplemental_profiles]
-
-    for source in meta_sources:
-        for _, row in source.iterrows():
-            bat_style = row["bat_style"] if "bat_style" in row and pd.notna(row["bat_style"]) else ""
-            bowl_style = row["bowl_style"] if "bowl_style" in row and pd.notna(row["bowl_style"]) else ""
-            role_hint = row["role_hint"] if "role_hint" in row and pd.notna(row["role_hint"]) else ""
-
-            for alias in iter_player_name_variants(row.get("player_name"), row.get("player_full_name")):
-                lookup[alias.lower()] = {
-                    "bat_style": bat_style,
-                    "bowl_style": bowl_style,
-                    "role_hint": role_hint,
-                }
-
-    return lookup
-
-
-def resolve_player_name(name, full_to_cricsheet, all_cricsheet_names):
-    """
-    Resolve a user-typed name to the cricsheet format name.
-    Returns (cricsheet_name, was_resolved).
-
-    Examples:
-      "Virat Kohli"    -> ("V Kohli", True)
-      "V Kohli"        -> ("V Kohli", True)       # already correct
-      "Rohit Sharma"   -> ("RG Sharma", True)
-      "Unknown Dude"   -> ("Unknown Dude", False)  # can't resolve
-    """
-    # 1. Full name -> cricsheet name first. Lifetime stats are also keyed by full-name aliases
-    #    ("Virat Kohli"), so checking known names first returned the alias and skipped the
-    #    IPL stats the model was trained on ("V Kohli").
-    key = name.strip().lower()
-    if key in full_to_cricsheet:
-        return full_to_cricsheet[key], True
-
-    # 2. Already a known cricsheet name?
-    if name in all_cricsheet_names:
-        return name, True
-
-    # 3. Last-name match — find all names sharing the same last name
-    #    then pick the best by first-name similarity
-    last_name = name.strip().split()[-1].lower()
-    first_name = name.strip().split()[0].lower() if len(name.strip().split()) > 1 else ""
-    last_name_matches = [n for n in all_cricsheet_names if n.lower().split()[-1] == last_name]
-
-    if last_name_matches:
-        if len(last_name_matches) == 1:
-            return last_name_matches[0], True
-        # Multiple matches — pick by best overall similarity
-        best_score, best_match = 0, last_name_matches[0]
-        for candidate in last_name_matches:
-            score = SequenceMatcher(None, key, candidate.lower()).ratio()
-            # Boost if first initial matches
-            if first_name and candidate[0].lower() == first_name[0]:
-                score += 0.15
-            if score > best_score:
-                best_score, best_match = score, candidate
-        return best_match, True
-
-    # 4. General fuzzy match (fallback)
-    best_score = 0
-    best_match = None
-    for known in all_cricsheet_names:
-        score = SequenceMatcher(None, key, known.lower()).ratio()
-        if score > best_score:
-            best_score = score
-            best_match = known
-
-    if best_score >= 0.65:
-        return best_match, True
-
-    return name, False
-
-
-def get_player_stats(name, ipl_stats, lifetime_stats):
-    if name in ipl_stats:
-        return ipl_stats[name]
-    if name in lifetime_stats:
-        return lifetime_stats[name]
-    return DEFAULT_STATS.copy()
-
-
-def infer_player_role(name, full_to_cricsheet, all_cricsheet_names, player_meta_lookup, ipl_stats, lifetime_stats):
-    """Infer whether a player is primarily a batter, bowler, or all-rounder."""
-    resolved_name, _ = resolve_player_name(name, full_to_cricsheet, all_cricsheet_names)
-    stats = get_player_stats(resolved_name, ipl_stats, lifetime_stats)
-
-    meta = player_meta_lookup.get(name.strip().lower()) or player_meta_lookup.get(resolved_name.strip().lower(), {})
-    bowl_style = str(meta.get("bowl_style", "") or "").strip().lower()
-    role_hint = str(meta.get("role_hint", "") or "").strip().lower()
-
-    if role_hint in ROLE_ICONS:
-        return role_hint
-
-    batting_innings = float(stats.get("batting_innings", 0) or 0)
-    avg_runs = float(stats.get("avg_runs", 0) or 0)
-    bowling_innings = float(stats.get("bowling_innings", 0) or 0)
-    balls_bowled = float(stats.get("balls_bowled", 0) or 0)
-    wickets = float(stats.get("wickets", 0) or 0)
-
-    has_real_batting = batting_innings >= 15 and avg_runs >= 16
-    has_real_bowling = wickets >= 12 or balls_bowled >= 360 or (bowling_innings >= 25 and wickets >= 8)
-
-    if has_real_bowling and has_real_batting:
-        return "all_rounder"
-    if has_real_bowling:
-        return "bowler"
-
-    has_declared_bowling_style = bowl_style not in {"", "null", "none", "-", "na", "n/a"}
-    if has_declared_bowling_style and (bowling_innings >= 8 or balls_bowled >= 96):
-        return "all_rounder" if has_real_batting else "bowler"
-
-    return "batter"
 
 
 def format_player_option_label(
@@ -990,368 +473,6 @@ def format_player_role_text(name, full_to_cricsheet, all_cricsheet_names, player
         lifetime_stats,
     )
     return f"{ROLE_ICONS[role]} {ROLE_LABELS[role]}"
-
-
-def normalize_team(name, alias_map):
-    if pd.isna(name):
-        return name
-    return alias_map.get(name.strip().lower(), name.strip())
-
-
-def get_team_form(team, match_history, n=5):
-    team_matches = [m for m in match_history if m["team1"] == team or m["team2"] == team]
-    recent = team_matches[-n:]
-    if not recent:
-        return 0.5
-    return sum(1 for m in recent if m["winner"] == team) / len(recent)
-
-
-def get_h2h(team1, team2, match_history):
-    h2h = [
-        m for m in match_history
-        if (m["team1"] == team1 and m["team2"] == team2)
-        or (m["team1"] == team2 and m["team2"] == team1)
-    ]
-    if not h2h:
-        return 0.5, 0, 0
-    t1_wins = sum(1 for m in h2h if m["winner"] == team1)
-    t2_wins = len(h2h) - t1_wins
-    return t1_wins / len(h2h), t1_wins, t2_wins
-
-
-def get_venue_stats(team, venue, match_history):
-    venue_matches = [m for m in match_history if m["venue"] == venue]
-
-    team_venue = [m for m in venue_matches if m["team1"] == team or m["team2"] == team]
-    team_venue_wr = sum(1 for m in team_venue if m["winner"] == team) / len(team_venue) if team_venue else 0.5
-
-    if venue_matches:
-        bat_first_wins = sum(
-            1 for m in venue_matches
-            if (m["toss_decision"] == "bat" and m["toss_winner"] == m["winner"])
-            or (m["toss_decision"] == "field" and m["toss_winner"] != m["winner"])
-        )
-        bat_first_pct = bat_first_wins / len(venue_matches)
-    else:
-        bat_first_pct = 0.5
-
-    return team_venue_wr, bat_first_pct
-
-
-def is_home(team, venue):
-    home = HOME_GROUNDS.get(team, "")
-    secondary = SECONDARY_GROUNDS.get(team, "")
-    venue_l = venue.lower()
-    if home and home.lower() in venue_l:
-        return 1
-    if secondary and secondary.lower() in venue_l:
-        return 1
-    return 0
-
-
-def team_bats_first(team_code, toss_winner_code, toss_decision):
-    """Return True if this team is projected to bat first."""
-    if toss_winner_code == team_code:
-        return toss_decision == "bat"
-    return toss_decision == "field"
-
-
-def summarize_lineup_stats(stats_list):
-    """Collapse a list of player stats into model-ready lineup averages."""
-    return {
-        "batting_sr": float(np.mean([s["batting_sr"] for s in stats_list])),
-        "bowling_econ": float(np.mean([s["bowling_econ"] for s in stats_list])),
-        "experience": float(np.mean([s["experience"] for s in stats_list])),
-        "avg_runs": float(np.mean([s["avg_runs"] for s in stats_list])),
-    }
-
-
-def batting_score(stats):
-    """Simple batting composite used to judge impact-batter upgrades."""
-    return float(stats["avg_runs"]) + (float(stats["batting_sr"]) / 10.0)
-
-
-def bowling_score(stats):
-    """
-    Bowling composite used to judge impact-bowler upgrades.
-    Non-bowlers are intentionally penalized so batting-only players are the
-    most likely outgoing option when a team brings in a specialist bowler.
-    """
-    bowling_innings = float(stats.get("bowling_innings", 0) or 0)
-    balls_bowled = float(stats.get("balls_bowled", 0) or 0)
-    if bowling_innings <= 0 and balls_bowled <= 0:
-        return -5.0
-
-    econ = float(stats["bowling_econ"]) if stats["bowling_econ"] > 0 else 9.5
-    sample_bonus = min(balls_bowled / 120.0, 1.0) + min(bowling_innings / 10.0, 1.0) * 0.25
-    return (10.5 - econ) + sample_bonus
-
-
-def apply_impact_substitution(team_xi, impact_player, phase, ipl_stats, lifetime_stats):
-    """
-    Model the most likely one-for-one impact swap for either batting or bowling.
-    The model features stay unchanged; we only update the effective lineup stats
-    for the innings where the impact substitute is most likely to matter.
-    """
-    base_names = list(team_xi)
-    base_stats = [get_player_stats(p, ipl_stats, lifetime_stats) for p in base_names]
-    baseline = summarize_lineup_stats(base_stats)
-
-    phase_result = {
-        "stats": baseline,
-        "used": False,
-        "impact_player": impact_player,
-        "replaced_player": None,
-        "score_gain": 0.0,
-        "phase": phase,
-    }
-
-    if not impact_player or len(base_names) != 11:
-        return phase_result
-
-    impact_stats = get_player_stats(impact_player, ipl_stats, lifetime_stats)
-
-    if phase == "batting":
-        scores = [batting_score(s) for s in base_stats]
-        candidate_score = batting_score(impact_stats)
-    else:
-        scores = [bowling_score(s) for s in base_stats]
-        candidate_score = bowling_score(impact_stats)
-
-    replace_idx = int(np.argmin(scores))
-    replaced_score = scores[replace_idx]
-
-    if candidate_score <= replaced_score:
-        return phase_result
-
-    phase_stats = list(base_stats)
-    phase_stats[replace_idx] = impact_stats
-
-    phase_result.update({
-        "stats": summarize_lineup_stats(phase_stats),
-        "used": True,
-        "replaced_player": base_names[replace_idx],
-        "score_gain": float(candidate_score - replaced_score),
-    })
-    return phase_result
-
-
-def build_effective_team_strength(team_xi, impact_player, bats_first, ipl_stats, lifetime_stats):
-    """
-    IPL impact player rule approximation:
-    - team batting first is more likely to bring in a bowler while defending
-    - team chasing is more likely to bring in a batter for the chase
-    """
-    base_stats = [get_player_stats(p, ipl_stats, lifetime_stats) for p in team_xi]
-    baseline = summarize_lineup_stats(base_stats)
-
-    batting_phase = {
-        "stats": baseline,
-        "used": False,
-        "impact_player": impact_player,
-        "replaced_player": None,
-        "score_gain": 0.0,
-        "phase": "batting",
-    }
-    bowling_phase = {
-        "stats": baseline,
-        "used": False,
-        "impact_player": impact_player,
-        "replaced_player": None,
-        "score_gain": 0.0,
-        "phase": "bowling",
-    }
-
-    primary_phase = "bowling" if bats_first else "batting"
-    primary_result = apply_impact_substitution(team_xi, impact_player, primary_phase, ipl_stats, lifetime_stats)
-    if primary_phase == "batting":
-        batting_phase = primary_result
-    else:
-        bowling_phase = primary_result
-
-    effective = {
-        "batting_sr": batting_phase["stats"]["batting_sr"],
-        "bowling_econ": bowling_phase["stats"]["bowling_econ"],
-        "experience": float(np.mean([
-            batting_phase["stats"]["experience"],
-            bowling_phase["stats"]["experience"],
-        ])),
-        "avg_runs": batting_phase["stats"]["avg_runs"],
-    }
-
-    profile = {
-        "impact_player": impact_player,
-        "used": batting_phase["used"] or bowling_phase["used"],
-        "strategy": "bowling" if bats_first else "batting",
-        "baseline": baseline,
-        "effective": effective,
-        "batting_phase": batting_phase,
-        "bowling_phase": bowling_phase,
-    }
-    return effective, profile
-
-
-def recommend_impact_player(
-    team_xi,
-    squad,
-    overseas_set,
-    bats_first,
-    ipl_stats,
-    lifetime_stats,
-    full_to_cricsheet,
-    all_cricsheet_names,
-):
-    """Pick the bench player with the biggest expected impact gain."""
-    if len(team_xi) != 11 or not squad:
-        return None
-
-    overseas_in_xi = sum(1 for p in team_xi if p in overseas_set)
-    resolved_xi = [
-        resolve_player_name(player, full_to_cricsheet, all_cricsheet_names)[0]
-        for player in team_xi
-    ]
-
-    best_player = None
-    best_gain = 0.0
-
-    for player in squad:
-        if player in team_xi:
-            continue
-        if player in overseas_set and overseas_in_xi >= 4:
-            continue
-
-        resolved_player = resolve_player_name(player, full_to_cricsheet, all_cricsheet_names)[0]
-        _, profile = build_effective_team_strength(
-            resolved_xi,
-            resolved_player,
-            bats_first,
-            ipl_stats,
-            lifetime_stats,
-        )
-
-        phase_key = "bowling_phase" if bats_first else "batting_phase"
-        gain = profile[phase_key]["score_gain"]
-        if gain > best_gain:
-            best_player = player
-            best_gain = gain
-
-    return best_player
-
-
-def predict_match(
-    team1_code, team2_code, venue, toss_winner_code, toss_decision,
-    team1_xi, team2_xi, model, feature_cols, elo_ratings, match_history,
-    ipl_stats, lifetime_stats,
-    team1_impact_player=None, team2_impact_player=None,
-):
-    """Run prediction and return results dict."""
-    # Elo
-    t1_elo = elo_ratings.get(team1_code, 1500)
-    t2_elo = elo_ratings.get(team2_code, 1500)
-
-    # Form
-    t1_form = get_team_form(team1_code, match_history)
-    t2_form = get_team_form(team2_code, match_history)
-
-    # H2H
-    h2h_wr, t1_h2h_wins, t2_h2h_wins = get_h2h(team1_code, team2_code, match_history)
-
-    # Venue
-    t1_venue_wr, bat_first_pct = get_venue_stats(team1_code, venue, match_history)
-    t2_venue_wr, _ = get_venue_stats(team2_code, venue, match_history)
-
-    # Toss
-    toss_is_t1 = 1 if toss_winner_code == team1_code else 0
-    chose_bat = 1 if toss_decision == "bat" else 0
-
-    # Home
-    t1_home = is_home(team1_code, venue)
-    t2_home = is_home(team2_code, venue)
-
-    # Player strength, adjusted for the projected impact substitute.
-    t1_bats_first = team_bats_first(team1_code, toss_winner_code, toss_decision)
-    t2_bats_first = team_bats_first(team2_code, toss_winner_code, toss_decision)
-
-    t1_strength, t1_impact_profile = build_effective_team_strength(
-        team1_xi,
-        team1_impact_player,
-        t1_bats_first,
-        ipl_stats,
-        lifetime_stats,
-    )
-    t2_strength, t2_impact_profile = build_effective_team_strength(
-        team2_xi,
-        team2_impact_player,
-        t2_bats_first,
-        ipl_stats,
-        lifetime_stats,
-    )
-
-    t1_bat_sr = t1_strength["batting_sr"]
-    t1_bowl_econ = t1_strength["bowling_econ"]
-    t1_exp = t1_strength["experience"]
-    t1_avg_runs = t1_strength["avg_runs"]
-
-    t2_bat_sr = t2_strength["batting_sr"]
-    t2_bowl_econ = t2_strength["bowling_econ"]
-    t2_exp = t2_strength["experience"]
-    t2_avg_runs = t2_strength["avg_runs"]
-
-    features = pd.DataFrame([{
-        "team1_elo": t1_elo,
-        "team2_elo": t2_elo,
-        "elo_diff": t1_elo - t2_elo,
-        "team1_form": t1_form,
-        "team2_form": t2_form,
-        "form_diff": t1_form - t2_form,
-        "h2h_team1_wr": h2h_wr,
-        "team1_venue_wr": t1_venue_wr,
-        "team2_venue_wr": t2_venue_wr,
-        "bat_first_pct": bat_first_pct,
-        "toss_winner_is_team1": toss_is_t1,
-        "toss_chose_bat": chose_bat,
-        "team1_home": t1_home,
-        "team2_home": t2_home,
-        "team1_bat_sr": t1_bat_sr,
-        "team1_bowl_econ": t1_bowl_econ,
-        "team1_experience": t1_exp,
-        "team1_avg_runs": t1_avg_runs,
-        "team2_bat_sr": t2_bat_sr,
-        "team2_bowl_econ": t2_bowl_econ,
-        "team2_experience": t2_exp,
-        "team2_avg_runs": t2_avg_runs,
-        "bat_sr_diff": t1_bat_sr - t2_bat_sr,
-        "bowl_econ_diff": t1_bowl_econ - t2_bowl_econ,
-        "experience_diff": t1_exp - t2_exp,
-    }])
-
-    prob = model.predict_proba(features[feature_cols])[0]
-    t1_prob = prob[1]
-    t2_prob = prob[0]
-
-    return {
-        "t1_prob": t1_prob,
-        "t2_prob": t2_prob,
-        "t1_elo": t1_elo,
-        "t2_elo": t2_elo,
-        "t1_form": t1_form,
-        "t2_form": t2_form,
-        "h2h_t1_wins": t1_h2h_wins,
-        "h2h_t2_wins": t2_h2h_wins,
-        "t1_venue_wr": t1_venue_wr,
-        "t2_venue_wr": t2_venue_wr,
-        "bat_first_pct": bat_first_pct,
-        "t1_home": t1_home,
-        "t2_home": t2_home,
-        "t1_bat_sr": t1_bat_sr,
-        "t2_bat_sr": t2_bat_sr,
-        "t1_bowl_econ": t1_bowl_econ,
-        "t2_bowl_econ": t2_bowl_econ,
-        "t1_exp": t1_exp,
-        "t2_exp": t2_exp,
-        "team1_impact": t1_impact_profile,
-        "team2_impact": t2_impact_profile,
-    }
 
 
 # ============================================================

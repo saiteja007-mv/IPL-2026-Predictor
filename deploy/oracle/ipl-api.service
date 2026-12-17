@@ -1,0 +1,27 @@
+[Unit]
+Description=IPL 2027 predictor API (FastAPI / uvicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=opc
+WorkingDirectory=/opt/ipl/repo
+EnvironmentFile=/etc/ipl-api.env
+ExecStart=/opt/ipl/venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8800 --workers 1
+Restart=on-failure
+RestartSec=5
+# 1 vCPU / ~500 MB box: hard cap so a leak cannot take sshd down with it.
+MemoryMax=450M
+
+# Hardening that keeps uvicorn and the store's hot reload working (it only reads the repo).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

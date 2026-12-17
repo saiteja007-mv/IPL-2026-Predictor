@@ -1,0 +1,1422 @@
+[
+  {
+    "match_num": 0,
+    "date": "2026-05-26",
+    "team1": "Royal Challengers Bengaluru",
+    "team2": "Gujarat Titans",
+    "winner": "Royal Challengers Bengaluru",
+    "innings": [
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 254,
+        "wickets": 5,
+        "overs": 20
+      },
+      {
+        "team": "Gujarat Titans",
+        "runs": 162,
+        "wickets": 10,
+        "overs": 19.3
+      }
+    ]
+  },
+  {
+    "match_num": 1,
+    "date": "2026-03-28",
+    "team1": "Royal Challengers Bengaluru",
+    "team2": "Sunrisers Hyderabad",
+    "winner": "Royal Challengers Bengaluru",
+    "innings": [
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 201,
+        "wickets": 9,
+        "overs": 20
+      },
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 203,
+        "wickets": 4,
+        "overs": 15.4
+      }
+    ]
+  },
+  {
+    "match_num": 2,
+    "date": "2026-03-29",
+    "team1": "Mumbai Indians",
+    "team2": "Kolkata Knight Riders",
+    "winner": "Mumbai Indians",
+    "innings": [
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 220,
+        "wickets": 4,
+        "overs": 20
+      },
+      {
+        "team": "Mumbai Indians",
+        "runs": 224,
+        "wickets": 4,
+        "overs": 19.1
+      }
+    ]
+  },
+  {
+    "match_num": 3,
+    "date": "2026-03-30",
+    "team1": "Rajasthan Royals",
+    "team2": "Chennai Super Kings",
+    "winner": "Rajasthan Royals",
+    "innings": [
+      {
+        "team": "Chennai Super Kings",
+        "runs": 127,
+        "wickets": 10,
+        "overs": 19.4
+      },
+      {
+        "team": "Rajasthan Royals",
+        "runs": 128,
+        "wickets": 2,
+        "overs": 12.1
+      }
+    ]
+  },
+  {
+    "match_num": 4,
+    "date": "2026-03-31",
+    "team1": "Punjab Kings",
+    "team2": "Gujarat Titans",
+    "winner": "Punjab Kings",
+    "innings": [
+      {
+        "team": "Gujarat Titans",
+        "runs": 162,
+        "wickets": 6,
+        "overs": 20
+      },
+      {
+        "team": "Punjab Kings",
+        "runs": 165,
+        "wickets": 7,
+        "overs": 19.1
+      }
+    ]
+  },
+  {
+    "match_num": 5,
+    "date": "2026-04-01",
+    "team1": "Lucknow Super Giants",
+    "team2": "Delhi Capitals",
+    "winner": "Delhi Capitals",
+    "innings": [
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 141,
+        "wickets": 10,
+        "overs": 18.4
+      },
+      {
+        "team": "Delhi Capitals",
+        "runs": 145,
+        "wickets": 4,
+        "overs": 17.1
+      }
+    ]
+  },
+  {
+    "match_num": 6,
+    "date": "2026-04-02",
+    "team1": "Kolkata Knight Riders",
+    "team2": "Sunrisers Hyderabad",
+    "winner": "Sunrisers Hyderabad",
+    "innings": [
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 226,
+        "wickets": 8,
+        "overs": 20
+      },
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 161,
+        "wickets": 10,
+        "overs": 16
+      }
+    ]
+  },
+  {
+    "match_num": 7,
+    "date": "2026-04-03",
+    "team1": "Chennai Super Kings",
+    "team2": "Punjab Kings",
+    "winner": "Punjab Kings",
+    "innings": [
+      {
+        "team": "Chennai Super Kings",
+        "runs": 209,
+        "wickets": 5,
+        "overs": 20
+      },
+      {
+        "team": "Punjab Kings",
+        "runs": 210,
+        "wickets": 5,
+        "overs": 18.4
+      }
+    ]
+  },
+  {
+    "match_num": 8,
+    "date": "2026-04-04",
+    "team1": "Delhi Capitals",
+    "team2": "Mumbai Indians",
+    "winner": "Delhi Capitals",
+    "innings": [
+      {
+        "team": "Mumbai Indians",
+        "runs": 162,
+        "wickets": 6,
+        "overs": 20
+      },
+      {
+        "team": "Delhi Capitals",
+        "runs": 164,
+        "wickets": 4,
+        "overs": 18.1
+      }
+    ]
+  },
+  {
+    "match_num": 9,
+    "date": "2026-04-04",
+    "team1": "Gujarat Titans",
+    "team2": "Rajasthan Royals",
+    "winner": "Rajasthan Royals",
+    "innings": [
+      {
+        "team": "Rajasthan Royals",
+        "runs": 210,
+        "wickets": 6,
+        "overs": 20
+      },
+      {
+        "team": "Gujarat Titans",
+        "runs": 204,
+        "wickets": 8,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 10,
+    "date": "2026-04-05",
+    "team1": "Sunrisers Hyderabad",
+    "team2": "Lucknow Super Giants",
+    "winner": "Lucknow Super Giants",
+    "innings": [
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 156,
+        "wickets": 9,
+        "overs": 20
+      },
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 160,
+        "wickets": 5,
+        "overs": 19.5
+      }
+    ]
+  },
+  {
+    "match_num": 11,
+    "date": "2026-04-05",
+    "team1": "Royal Challengers Bengaluru",
+    "team2": "Chennai Super Kings",
+    "winner": "Royal Challengers Bengaluru",
+    "innings": [
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 250,
+        "wickets": 3,
+        "overs": 20
+      },
+      {
+        "team": "Chennai Super Kings",
+        "runs": 207,
+        "wickets": 10,
+        "overs": 19.4
+      }
+    ]
+  },
+  {
+    "match_num": 12,
+    "date": "2026-04-06",
+    "team1": "Kolkata Knight Riders",
+    "team2": "Punjab Kings",
+    "winner": "No Winner",
+    "innings": [
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 25,
+        "wickets": 2,
+        "overs": 3.4
+      }
+    ]
+  },
+  {
+    "match_num": 13,
+    "date": "2026-04-07",
+    "team1": "Rajasthan Royals",
+    "team2": "Mumbai Indians",
+    "winner": "Rajasthan Royals",
+    "innings": [
+      {
+        "team": "Rajasthan Royals",
+        "runs": 150,
+        "wickets": 3,
+        "overs": 11
+      },
+      {
+        "team": "Mumbai Indians",
+        "runs": 123,
+        "wickets": 9,
+        "overs": 11
+      }
+    ]
+  },
+  {
+    "match_num": 14,
+    "date": "2026-04-08",
+    "team1": "Delhi Capitals",
+    "team2": "Gujarat Titans",
+    "winner": "Gujarat Titans",
+    "innings": [
+      {
+        "team": "Gujarat Titans",
+        "runs": 210,
+        "wickets": 4,
+        "overs": 20
+      },
+      {
+        "team": "Delhi Capitals",
+        "runs": 209,
+        "wickets": 8,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 15,
+    "date": "2026-04-09",
+    "team1": "Kolkata Knight Riders",
+    "team2": "Lucknow Super Giants",
+    "winner": "Lucknow Super Giants",
+    "innings": [
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 181,
+        "wickets": 4,
+        "overs": 20
+      },
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 182,
+        "wickets": 7,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 16,
+    "date": "2026-04-10",
+    "team1": "Rajasthan Royals",
+    "team2": "Royal Challengers Bengaluru",
+    "winner": "Rajasthan Royals",
+    "innings": [
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 201,
+        "wickets": 8,
+        "overs": 20
+      },
+      {
+        "team": "Rajasthan Royals",
+        "runs": 202,
+        "wickets": 4,
+        "overs": 18
+      }
+    ]
+  },
+  {
+    "match_num": 17,
+    "date": "2026-04-11",
+    "team1": "Punjab Kings",
+    "team2": "Sunrisers Hyderabad",
+    "winner": "Punjab Kings",
+    "innings": [
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 219,
+        "wickets": 6,
+        "overs": 20
+      },
+      {
+        "team": "Punjab Kings",
+        "runs": 223,
+        "wickets": 4,
+        "overs": 18.5
+      }
+    ]
+  },
+  {
+    "match_num": 18,
+    "date": "2026-04-11",
+    "team1": "Chennai Super Kings",
+    "team2": "Delhi Capitals",
+    "winner": "Chennai Super Kings",
+    "innings": [
+      {
+        "team": "Chennai Super Kings",
+        "runs": 212,
+        "wickets": 2,
+        "overs": 20
+      },
+      {
+        "team": "Delhi Capitals",
+        "runs": 189,
+        "wickets": 10,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 19,
+    "date": "2026-04-12",
+    "team1": "Lucknow Super Giants",
+    "team2": "Gujarat Titans",
+    "winner": "Gujarat Titans",
+    "innings": [
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 164,
+        "wickets": 8,
+        "overs": 20
+      },
+      {
+        "team": "Gujarat Titans",
+        "runs": 165,
+        "wickets": 3,
+        "overs": 18.4
+      }
+    ]
+  },
+  {
+    "match_num": 20,
+    "date": "2026-04-12",
+    "team1": "Mumbai Indians",
+    "team2": "Royal Challengers Bengaluru",
+    "winner": "Royal Challengers Bengaluru",
+    "innings": [
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 240,
+        "wickets": 4,
+        "overs": 20
+      },
+      {
+        "team": "Mumbai Indians",
+        "runs": 222,
+        "wickets": 5,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 21,
+    "date": "2026-04-13",
+    "team1": "Sunrisers Hyderabad",
+    "team2": "Rajasthan Royals",
+    "winner": "Sunrisers Hyderabad",
+    "innings": [
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 216,
+        "wickets": 6,
+        "overs": 20
+      },
+      {
+        "team": "Rajasthan Royals",
+        "runs": 159,
+        "wickets": 10,
+        "overs": 19
+      }
+    ]
+  },
+  {
+    "match_num": 22,
+    "date": "2026-04-14",
+    "team1": "Chennai Super Kings",
+    "team2": "Kolkata Knight Riders",
+    "winner": "Chennai Super Kings",
+    "innings": [
+      {
+        "team": "Chennai Super Kings",
+        "runs": 192,
+        "wickets": 5,
+        "overs": 20
+      },
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 160,
+        "wickets": 7,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 23,
+    "date": "2026-04-15",
+    "team1": "Royal Challengers Bengaluru",
+    "team2": "Lucknow Super Giants",
+    "winner": "Royal Challengers Bengaluru",
+    "innings": [
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 146,
+        "wickets": 10,
+        "overs": 20
+      },
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 149,
+        "wickets": 5,
+        "overs": 15.1
+      }
+    ]
+  },
+  {
+    "match_num": 24,
+    "date": "2026-04-16",
+    "team1": "Mumbai Indians",
+    "team2": "Punjab Kings",
+    "winner": "Punjab Kings",
+    "innings": [
+      {
+        "team": "Mumbai Indians",
+        "runs": 195,
+        "wickets": 6,
+        "overs": 20
+      },
+      {
+        "team": "Punjab Kings",
+        "runs": 198,
+        "wickets": 3,
+        "overs": 16.3
+      }
+    ]
+  },
+  {
+    "match_num": 25,
+    "date": "2026-04-17",
+    "team1": "Gujarat Titans",
+    "team2": "Kolkata Knight Riders",
+    "winner": "Gujarat Titans",
+    "innings": [
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 180,
+        "wickets": 10,
+        "overs": 20
+      },
+      {
+        "team": "Gujarat Titans",
+        "runs": 181,
+        "wickets": 5,
+        "overs": 19.4
+      }
+    ]
+  },
+  {
+    "match_num": 26,
+    "date": "2026-04-18",
+    "team1": "Royal Challengers Bengaluru",
+    "team2": "Delhi Capitals",
+    "winner": "Delhi Capitals",
+    "innings": [
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 175,
+        "wickets": 8,
+        "overs": 20
+      },
+      {
+        "team": "Delhi Capitals",
+        "runs": 179,
+        "wickets": 4,
+        "overs": 19.5
+      }
+    ]
+  },
+  {
+    "match_num": 27,
+    "date": "2026-04-18",
+    "team1": "Sunrisers Hyderabad",
+    "team2": "Chennai Super Kings",
+    "winner": "Sunrisers Hyderabad",
+    "innings": [
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 194,
+        "wickets": 9,
+        "overs": 20
+      },
+      {
+        "team": "Chennai Super Kings",
+        "runs": 184,
+        "wickets": 8,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 28,
+    "date": "2026-04-19",
+    "team1": "Kolkata Knight Riders",
+    "team2": "Rajasthan Royals",
+    "winner": "Kolkata Knight Riders",
+    "innings": [
+      {
+        "team": "Rajasthan Royals",
+        "runs": 155,
+        "wickets": 9,
+        "overs": 20
+      },
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 161,
+        "wickets": 6,
+        "overs": 19.4
+      }
+    ]
+  },
+  {
+    "match_num": 29,
+    "date": "2026-04-19",
+    "team1": "Punjab Kings",
+    "team2": "Lucknow Super Giants",
+    "winner": "Punjab Kings",
+    "innings": [
+      {
+        "team": "Punjab Kings",
+        "runs": 254,
+        "wickets": 7,
+        "overs": 20
+      },
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 200,
+        "wickets": 5,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 30,
+    "date": "2026-04-20",
+    "team1": "Gujarat Titans",
+    "team2": "Mumbai Indians",
+    "winner": "Mumbai Indians",
+    "innings": [
+      {
+        "team": "Mumbai Indians",
+        "runs": 199,
+        "wickets": 5,
+        "overs": 20
+      },
+      {
+        "team": "Gujarat Titans",
+        "runs": 100,
+        "wickets": 10,
+        "overs": 15.5
+      }
+    ]
+  },
+  {
+    "match_num": 31,
+    "date": "2026-04-21",
+    "team1": "Sunrisers Hyderabad",
+    "team2": "Delhi Capitals",
+    "winner": "Sunrisers Hyderabad",
+    "innings": [
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 242,
+        "wickets": 2,
+        "overs": 20
+      },
+      {
+        "team": "Delhi Capitals",
+        "runs": 195,
+        "wickets": 9,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 32,
+    "date": "2026-04-22",
+    "team1": "Lucknow Super Giants",
+    "team2": "Rajasthan Royals",
+    "winner": "Rajasthan Royals",
+    "innings": [
+      {
+        "team": "Rajasthan Royals",
+        "runs": 159,
+        "wickets": 6,
+        "overs": 20
+      },
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 119,
+        "wickets": 10,
+        "overs": 18
+      }
+    ]
+  },
+  {
+    "match_num": 33,
+    "date": "2026-04-23",
+    "team1": "Mumbai Indians",
+    "team2": "Chennai Super Kings",
+    "winner": "Chennai Super Kings",
+    "innings": [
+      {
+        "team": "Chennai Super Kings",
+        "runs": 207,
+        "wickets": 6,
+        "overs": 20
+      },
+      {
+        "team": "Mumbai Indians",
+        "runs": 104,
+        "wickets": 10,
+        "overs": 19
+      }
+    ]
+  },
+  {
+    "match_num": 34,
+    "date": "2026-04-24",
+    "team1": "Royal Challengers Bengaluru",
+    "team2": "Gujarat Titans",
+    "winner": "Royal Challengers Bengaluru",
+    "innings": [
+      {
+        "team": "Gujarat Titans",
+        "runs": 205,
+        "wickets": 3,
+        "overs": 20
+      },
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 206,
+        "wickets": 5,
+        "overs": 18.5
+      }
+    ]
+  },
+  {
+    "match_num": 35,
+    "date": "2026-04-25",
+    "team1": "Delhi Capitals",
+    "team2": "Punjab Kings",
+    "winner": "Punjab Kings",
+    "innings": [
+      {
+        "team": "Delhi Capitals",
+        "runs": 264,
+        "wickets": 2,
+        "overs": 20
+      },
+      {
+        "team": "Delhi Capitals",
+        "runs": 265,
+        "wickets": 4,
+        "overs": 18.5
+      }
+    ]
+  },
+  {
+    "match_num": 36,
+    "date": "2026-04-25",
+    "team1": "Rajasthan Royals",
+    "team2": "Sunrisers Hyderabad",
+    "winner": "Sunrisers Hyderabad",
+    "innings": [
+      {
+        "team": "Rajasthan Royals",
+        "runs": 228,
+        "wickets": 6,
+        "overs": 20
+      },
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 229,
+        "wickets": 5,
+        "overs": 18.3
+      }
+    ]
+  },
+  {
+    "match_num": 37,
+    "date": "2026-04-26",
+    "team1": "Chennai Super Kings",
+    "team2": "Gujarat Titans",
+    "winner": "Gujarat Titans",
+    "innings": [
+      {
+        "team": "Chennai Super Kings",
+        "runs": 158,
+        "wickets": 7,
+        "overs": 20
+      },
+      {
+        "team": "Gujarat Titans",
+        "runs": 162,
+        "wickets": 2,
+        "overs": 16.4
+      }
+    ]
+  },
+  {
+    "match_num": 38,
+    "date": "2026-04-26",
+    "team1": "Lucknow Super Giants",
+    "team2": "Kolkata Knight Riders",
+    "winner": "No Winner",
+    "innings": [
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 155,
+        "wickets": 7,
+        "overs": 20
+      },
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 155,
+        "wickets": 8,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 39,
+    "date": "2026-04-27",
+    "team1": "Delhi Capitals",
+    "team2": "Royal Challengers Bengaluru",
+    "winner": "Royal Challengers Bengaluru",
+    "innings": [
+      {
+        "team": "Delhi Capitals",
+        "runs": 75,
+        "wickets": 10,
+        "overs": 16.3
+      },
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 77,
+        "wickets": 1,
+        "overs": 6.3
+      }
+    ]
+  },
+  {
+    "match_num": 40,
+    "date": "2026-04-28",
+    "team1": "Punjab Kings",
+    "team2": "Rajasthan Royals",
+    "winner": "Rajasthan Royals",
+    "innings": [
+      {
+        "team": "Punjab Kings",
+        "runs": 222,
+        "wickets": 4,
+        "overs": 20
+      },
+      {
+        "team": "Rajasthan Royals",
+        "runs": 228,
+        "wickets": 4,
+        "overs": 19.2
+      }
+    ]
+  },
+  {
+    "match_num": 41,
+    "date": "2026-04-29",
+    "team1": "Mumbai Indians",
+    "team2": "Sunrisers Hyderabad",
+    "winner": "Sunrisers Hyderabad",
+    "innings": []
+  },
+  {
+    "match_num": 42,
+    "date": "2026-04-30",
+    "team1": "Gujarat Titans",
+    "team2": "Royal Challengers Bengaluru",
+    "winner": "Gujarat Titans",
+    "innings": []
+  },
+  {
+    "match_num": 43,
+    "date": "2026-05-01",
+    "team1": "Rajasthan Royals",
+    "team2": "Delhi Capitals",
+    "winner": "Delhi Capitals",
+    "innings": []
+  },
+  {
+    "match_num": 44,
+    "date": "2026-05-02",
+    "team1": "Chennai Super Kings",
+    "team2": "Mumbai Indians",
+    "winner": "Chennai Super Kings",
+    "innings": [
+      {
+        "team": "Mumbai Indians",
+        "runs": 159,
+        "wickets": 7,
+        "overs": 20
+      },
+      {
+        "team": "Chennai Super Kings",
+        "runs": 160,
+        "wickets": 2,
+        "overs": 18.1
+      }
+    ]
+  },
+  {
+    "match_num": 45,
+    "date": "2026-05-03",
+    "team1": "Sunrisers Hyderabad",
+    "team2": "Kolkata Knight Riders",
+    "winner": "Kolkata Knight Riders",
+    "innings": [
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 165,
+        "wickets": 10,
+        "overs": 19
+      },
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 169,
+        "wickets": 3,
+        "overs": 18.2
+      }
+    ]
+  },
+  {
+    "match_num": 46,
+    "date": "2026-05-03",
+    "team1": "Gujarat Titans",
+    "team2": "Punjab Kings",
+    "winner": "Gujarat Titans",
+    "innings": [
+      {
+        "team": "Punjab Kings",
+        "runs": 163,
+        "wickets": 9,
+        "overs": 20
+      },
+      {
+        "team": "Gujarat Titans",
+        "runs": 167,
+        "wickets": 6,
+        "overs": 19.5
+      }
+    ]
+  },
+  {
+    "match_num": 47,
+    "date": "2026-05-04",
+    "team1": "Mumbai Indians",
+    "team2": "Lucknow Super Giants",
+    "winner": "Mumbai Indians",
+    "innings": []
+  },
+  {
+    "match_num": 48,
+    "date": "2026-05-05",
+    "team1": "Delhi Capitals",
+    "team2": "Chennai Super Kings",
+    "winner": "Chennai Super Kings",
+    "innings": []
+  },
+  {
+    "match_num": 49,
+    "date": "2026-05-06",
+    "team1": "Sunrisers Hyderabad",
+    "team2": "Punjab Kings",
+    "winner": "Sunrisers Hyderabad",
+    "innings": [
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 235,
+        "wickets": 4,
+        "overs": 20
+      },
+      {
+        "team": "Punjab Kings",
+        "runs": 202,
+        "wickets": 7,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 50,
+    "date": "2026-05-07",
+    "team1": "Lucknow Super Giants",
+    "team2": "Royal Challengers Bengaluru",
+    "winner": "LSG",
+    "innings": [
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 209,
+        "wickets": 3,
+        "overs": 19
+      },
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 203,
+        "wickets": 6,
+        "overs": 19
+      }
+    ]
+  },
+  {
+    "match_num": 51,
+    "date": "2026-05-08",
+    "team1": "Delhi Capitals",
+    "team2": "Kolkata Knight Riders",
+    "winner": "Kolkata Knight Riders",
+    "innings": [
+      {
+        "team": "Delhi Capitals",
+        "runs": 142,
+        "wickets": 8,
+        "overs": 20
+      },
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 147,
+        "wickets": 2,
+        "overs": 14.2
+      }
+    ]
+  },
+  {
+    "match_num": 52,
+    "date": "2026-05-09",
+    "team1": "Rajasthan Royals",
+    "team2": "Gujarat Titans",
+    "winner": "Gujarat Titans",
+    "innings": [
+      {
+        "team": "Gujarat Titans",
+        "runs": 229,
+        "wickets": 4,
+        "overs": 20
+      },
+      {
+        "team": "Rajasthan Royals",
+        "runs": 152,
+        "wickets": 10,
+        "overs": 16.3
+      }
+    ]
+  },
+  {
+    "match_num": 53,
+    "date": "2026-05-10",
+    "team1": "Chennai Super Kings",
+    "team2": "Lucknow Super Giants",
+    "winner": "Chennai Super Kings",
+    "innings": [
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 203,
+        "wickets": 8,
+        "overs": 20
+      },
+      {
+        "team": "Chennai Super Kings",
+        "runs": 208,
+        "wickets": 5,
+        "overs": 19.2
+      }
+    ]
+  },
+  {
+    "match_num": 54,
+    "date": "2026-05-10",
+    "team1": "Royal Challengers Bengaluru",
+    "team2": "Mumbai Indians",
+    "winner": "Royal Challengers Bengaluru",
+    "innings": [
+      {
+        "team": "Mumbai Indians",
+        "runs": 166,
+        "wickets": 7,
+        "overs": 20
+      },
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 167,
+        "wickets": 8,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 55,
+    "date": "2026-05-11",
+    "team1": "Punjab Kings",
+    "team2": "Delhi Capitals",
+    "winner": "Delhi Capitals",
+    "innings": [
+      {
+        "team": "Punjab Kings",
+        "runs": 210,
+        "wickets": 5,
+        "overs": 20
+      },
+      {
+        "team": "Delhi Capitals",
+        "runs": 216,
+        "wickets": 7,
+        "overs": 19
+      }
+    ]
+  },
+  {
+    "match_num": 56,
+    "date": "2026-05-12",
+    "team1": "Gujarat Titans",
+    "team2": "Sunrisers Hyderabad",
+    "winner": "Gujarat Titans",
+    "innings": [
+      {
+        "team": "Gujarat Titans",
+        "runs": 168,
+        "wickets": 5,
+        "overs": 20
+      },
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 86,
+        "wickets": 10,
+        "overs": 14.5
+      }
+    ]
+  },
+  {
+    "match_num": 57,
+    "date": "2026-05-13",
+    "team1": "Royal Challengers Bengaluru",
+    "team2": "Kolkata Knight Riders",
+    "winner": "Royal Challengers Bengaluru",
+    "innings": [
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 192,
+        "wickets": 4,
+        "overs": 20
+      },
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 194,
+        "wickets": 4,
+        "overs": 19.1
+      }
+    ]
+  },
+  {
+    "match_num": 58,
+    "date": "2026-05-14",
+    "team1": "Punjab Kings",
+    "team2": "Mumbai Indians",
+    "winner": "Mumbai Indians",
+    "innings": [
+      {
+        "team": "Punjab Kings",
+        "runs": 200,
+        "wickets": 8,
+        "overs": 20
+      },
+      {
+        "team": "Mumbai Indians",
+        "runs": 205,
+        "wickets": 4,
+        "overs": 19.5
+      }
+    ]
+  },
+  {
+    "match_num": 59,
+    "date": "2026-05-15",
+    "team1": "Lucknow Super Giants",
+    "team2": "Chennai Super Kings",
+    "winner": "Lucknow Super Giants",
+    "innings": [
+      {
+        "team": "Chennai Super Kings",
+        "runs": 187,
+        "wickets": 5,
+        "overs": 20
+      },
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 188,
+        "wickets": 3,
+        "overs": 16.4
+      }
+    ]
+  },
+  {
+    "match_num": 60,
+    "date": "2026-05-16",
+    "team1": "Kolkata Knight Riders",
+    "team2": "Gujarat Titans",
+    "winner": "Kolkata Knight Riders",
+    "innings": [
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 247,
+        "wickets": 2,
+        "overs": 20
+      },
+      {
+        "team": "Gujarat Titans",
+        "runs": 218,
+        "wickets": 4,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 61,
+    "date": "2026-05-17",
+    "team1": "Punjab Kings",
+    "team2": "Royal Challengers Bengaluru",
+    "winner": "Royal Challengers Bengaluru",
+    "innings": [
+      {
+        "team": "Royal Challengers Bengaluru",
+        "runs": 222,
+        "wickets": 4,
+        "overs": 20
+      },
+      {
+        "team": "Punjab Kings",
+        "runs": 199,
+        "wickets": 8,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 62,
+    "date": "2026-05-17",
+    "team1": "Delhi Capitals",
+    "team2": "Rajasthan Royals",
+    "winner": "Delhi Capitals",
+    "innings": [
+      {
+        "team": "Rajasthan Royals",
+        "runs": 193,
+        "wickets": 8,
+        "overs": 20
+      },
+      {
+        "team": "Delhi Capitals",
+        "runs": 197,
+        "wickets": 5,
+        "overs": 19.2
+      }
+    ]
+  },
+  {
+    "match_num": 63,
+    "date": "2026-05-18",
+    "team1": "Chennai Super Kings",
+    "team2": "Sunrisers Hyderabad",
+    "winner": "Sunrisers Hyderabad",
+    "innings": [
+      {
+        "team": "Chennai Super Kings",
+        "runs": 180,
+        "wickets": 7,
+        "overs": 20
+      },
+      {
+        "team": "Chennai Super Kings",
+        "runs": 181,
+        "wickets": 5,
+        "overs": 19
+      }
+    ]
+  },
+  {
+    "match_num": 64,
+    "date": "2026-05-19",
+    "team1": "Rajasthan Royals",
+    "team2": "Lucknow Super Giants",
+    "winner": "Rajasthan Royals",
+    "innings": [
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 220,
+        "wickets": 5,
+        "overs": 20
+      },
+      {
+        "team": "Rajasthan Royals",
+        "runs": 225,
+        "wickets": 3,
+        "overs": 19.1
+      }
+    ]
+  },
+  {
+    "match_num": 65,
+    "date": "2026-05-20",
+    "team1": "Kolkata Knight Riders",
+    "team2": "Mumbai Indians",
+    "winner": "Kolkata Knight Riders",
+    "innings": [
+      {
+        "team": "Mumbai Indians",
+        "runs": 147,
+        "wickets": 8,
+        "overs": 20
+      },
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 148,
+        "wickets": 6,
+        "overs": 18.5
+      }
+    ]
+  },
+  {
+    "match_num": 66,
+    "date": "2026-05-21",
+    "team1": "Gujarat Titans",
+    "team2": "Chennai Super Kings",
+    "winner": "Gujarat Titans",
+    "innings": [
+      {
+        "team": "Gujarat Titans",
+        "runs": 229,
+        "wickets": 4,
+        "overs": 20
+      },
+      {
+        "team": "Chennai Super Kings",
+        "runs": 140,
+        "wickets": 10,
+        "overs": 13.4
+      }
+    ]
+  },
+  {
+    "match_num": 67,
+    "date": "2026-05-22",
+    "team1": "Sunrisers Hyderabad",
+    "team2": "Royal Challengers Bengaluru",
+    "winner": "Sunrisers Hyderabad",
+    "innings": [
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 255,
+        "wickets": 4,
+        "overs": 20
+      },
+      {
+        "team": "Sunrisers Hyderabad",
+        "runs": 200,
+        "wickets": 4,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 68,
+    "date": "2026-05-23",
+    "team1": "Lucknow Super Giants",
+    "team2": "Punjab Kings",
+    "winner": "Punjab Kings",
+    "innings": [
+      {
+        "team": "Lucknow Super Giants",
+        "runs": 196,
+        "wickets": 6,
+        "overs": 20
+      },
+      {
+        "team": "Punjab Kings",
+        "runs": 200,
+        "wickets": 3,
+        "overs": 18
+      }
+    ]
+  },
+  {
+    "match_num": 69,
+    "date": "2026-05-24",
+    "team1": "Mumbai Indians",
+    "team2": "Rajasthan Royals",
+    "winner": "Rajasthan Royals",
+    "innings": [
+      {
+        "team": "Rajasthan Royals",
+        "runs": 205,
+        "wickets": 8,
+        "overs": 20
+      },
+      {
+        "team": "Mumbai Indians",
+        "runs": 175,
+        "wickets": 9,
+        "overs": 20
+      }
+    ]
+  },
+  {
+    "match_num": 70,
+    "date": "2026-05-24",
+    "team1": "Kolkata Knight Riders",
+    "team2": "Delhi Capitals",
+    "winner": "Delhi Capitals",
+    "innings": [
+      {
+        "team": "Delhi Capitals",
+        "runs": 203,
+        "wickets": 5,
+        "overs": 20
+      },
+      {
+        "team": "Kolkata Knight Riders",
+        "runs": 163,
+        "wickets": 10,
+        "overs": 18.4
+      }
+    ]
+  }
+]
