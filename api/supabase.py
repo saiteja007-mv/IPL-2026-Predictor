@@ -34,22 +34,28 @@ class SupabaseClient:
             raise SupabaseUnavailable(f"status {resp.status_code}")
         return resp
 
+    def _json(self, method: str, path: str, token: str, **kw):
+        resp = self._request(method, path, token, **kw)
+        try:
+            return resp.json()
+        except ValueError:
+            raise SupabaseUnavailable("non-JSON response") from None
+
     def get_user(self, token: str) -> dict:
-        data = self._request("GET", "/auth/v1/user", token).json()
+        data = self._json("GET", "/auth/v1/user", token)
         if not isinstance(data, dict) or "id" not in data:
             raise SupabaseUnavailable("bad user payload")
         return {"id": str(data["id"])}
 
     def list_predictions(self, token: str) -> list[dict]:
-        data = self._request("GET", "/rest/v1/predictions?select=*&order=created_at.desc", token).json()
+        data = self._json("GET", "/rest/v1/predictions?select=*&order=created_at.desc", token)
         if not isinstance(data, list):
             raise SupabaseUnavailable("bad list payload")
         return data
 
     def insert_prediction(self, token: str, row: dict) -> dict:
-        resp = self._request("POST", "/rest/v1/predictions", token, json=row,
-                             extra_headers={"Prefer": "return=representation"})
-        data = resp.json()
+        data = self._json("POST", "/rest/v1/predictions", token, json=row,
+                          extra_headers={"Prefer": "return=representation"})
         if isinstance(data, list):
             if not data:
                 raise SupabaseUnavailable("empty insert result")

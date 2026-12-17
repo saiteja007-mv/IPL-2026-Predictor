@@ -67,6 +67,28 @@ def test_supabase_network_error_is_502(client_with_supabase):
     assert r.status_code == 502 and r.json() == {"detail": "history_unavailable"}
 
 
+def test_non_json_rows_body_is_502(client_with_supabase):
+    def handler(request):
+        if request.url.path == "/rest/v1/predictions":
+            return httpx.Response(200, text="<html>gateway</html>")
+        return None
+
+    c = client_with_supabase(handler=handler)
+    r = c.get("/history", headers=AUTH)
+    assert r.status_code == 502 and r.json() == {"detail": "history_unavailable"}
+
+
+def test_non_json_user_body_is_502(client_with_supabase):
+    def handler(request):
+        if request.url.path == "/auth/v1/user":
+            return httpx.Response(200, text="<html>gateway</html>")
+        return None
+
+    c = client_with_supabase(handler=handler)
+    r = c.get("/history", headers=AUTH)
+    assert r.status_code == 502 and r.json() == {"detail": "history_unavailable"}
+
+
 def test_history_marks_outcome(client_with_supabase, bundle):
     d, _, winner = _first_result(bundle)
     created = (d - timedelta(days=1)).isoformat() + "T10:00:00+00:00"
