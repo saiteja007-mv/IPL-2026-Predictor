@@ -6,8 +6,13 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
+import os
+import sys
+import tempfile
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -37,11 +42,27 @@ def query(la: float, lo: float) -> str:
     )
 
 
+def _write_atomic(dest: Path, data: bytes) -> None:
+    fd, tmp_name = tempfile.mkstemp(dir=dest.parent, prefix=f".{dest.stem}.", suffix=".tmp")
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        os.replace(tmp_path, dest)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+
 def fetch(key: str, la: float, lo: float, out_dir: Path, attempts: int = 8) -> str:
     out_dir.mkdir(parents=True, exist_ok=True)
     dest = out_dir / f"{key}.json"
+    accepted_body: bytes | None = None
+    accepted_srv: str | None = None
+
     for i in range(attempts):
         srv = SERVERS[i % len(SERVERS)]
+        host = urllib.parse.urlsplit(srv).netloc or srv
         try:
             req = urllib.request.Request(
                 srv,
@@ -49,13 +70,28 @@ def fetch(key: str, la: float, lo: float, out_dir: Path, attempts: int = 8) -> s
                 headers={"User-Agent": USER_AGENT},
             )
             body = urllib.request.urlopen(req, timeout=180).read()
-            if body[:1] == b"{":
-                dest.write_bytes(body)
-                return srv
-        except Exception:
-            pass
+            payload = json.loads(body.decode("utf-8"))
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            http.client.HTTPException,
+            UnicodeDecodeError,
+            json.JSONDecodeError,
+        ) as exc:
+            print(f"{key}: {host} failed ({type(exc).__name__})", file=sys.stderr)
+        else:
+            if isinstance(payload, dict) and isinstance(payload.get("elements"), list):
+                accepted_body = body
+                accepted_srv = srv
+                break
+            print(f"{key}: {host} failed (invalid Overpass payload)", file=sys.stderr)
         time.sleep(10 * (i + 1))  # public servers are often at capacity: back off
-    raise RuntimeError(f"{key}: all Overpass servers failed")
+
+    if accepted_body is None or accepted_srv is None:
+        raise RuntimeError(f"{key}: all Overpass servers failed")
+
+    _write_atomic(dest, accepted_body)
+    return accepted_srv
 
 
 def main(argv: list[str] | None = None) -> int:
