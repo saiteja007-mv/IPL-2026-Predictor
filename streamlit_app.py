@@ -163,7 +163,7 @@ LOGO_DIR = "IPL Team logos/processed"
 # Live Data Update — fetch new IPL 2026 results from CricAPI
 # ============================================================
 CRICAPI_BASE = "https://api.cricapi.com/v1"
-CRICAPI_KEY = os.environ.get("CRICAPI_KEY", "7cd7438d-0e3b-4a25-8520-b34baff42e77")
+CRICAPI_KEY = os.environ.get("CRICAPI_KEY", "")
 IPL_2026_SERIES_ID = "87c62aac-bc3c-4738-ab93-19da0690488f"
 UPDATE_LOG_PATH = Path("Datasets/update_log.json")
 
@@ -211,6 +211,8 @@ def check_for_new_matches() -> dict:
     Returns {new_count, last_updated, api_available}.
     """
     result = {"new_count": 0, "last_updated": None, "api_available": False}
+    if not CRICAPI_KEY:
+        return result
 
     # Load processed IDs
     processed_ids = set()

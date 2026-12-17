@@ -36,7 +36,7 @@ HISTORY_PKL = MODELS_DIR / "match_history.pkl"
 UPDATE_LOG = BASE_DIR / "Datasets" / "update_log.json"
 
 API_BASE = "https://api.cricapi.com/v1"
-API_KEY = os.environ.get("CRICAPI_KEY", "7cd7438d-0e3b-4a25-8520-b34baff42e77")
+API_KEY = os.environ.get("CRICAPI_KEY", "")
 IPL_2026_SERIES_ID = "87c62aac-bc3c-4738-ab93-19da0690488f"
 
 # Elo K-factor (must match training.ipynb)
@@ -419,6 +419,9 @@ def run_update(backfill: bool = False, dry_run: bool = False, no_retrain: bool =
 
 
 if __name__ == "__main__":
+    if not API_KEY:
+        print("CRICAPI_KEY is not set", file=sys.stderr)
+        sys.exit(2)
     backfill = "--backfill" in sys.argv
     dry_run = "--dry-run" in sys.argv
     no_retrain = "--no-retrain" in sys.argv
