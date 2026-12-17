@@ -14,6 +14,7 @@ import {
 } from "./buildStadium";
 import { XI_POS } from "./fieldSpots";
 import {
+  needsLaunch,
   retarget,
   startFlight,
   stepFlight,
@@ -45,6 +46,13 @@ function setStatus(el: HTMLElement | null, key: string, flying: boolean) {
   if (!el) return;
   el.dataset.venue = key;
   el.dataset.flying = String(flying);
+}
+
+// OrbitControls sets touch-action: none, which turns every swipe over the
+// canvas into an orbit and traps page scrolling on phones. Let the browser own
+// vertical swipes; a horizontal drag still orbits.
+function allowPageScroll(controls: Controls, canvas: HTMLElement) {
+  for (const el of [controls?.domElement, canvas]) if (el) el.style.touchAction = "pan-y";
 }
 
 function jumpTo(camera: Camera, controls: Controls, to: Vec3) {
@@ -109,6 +117,7 @@ function Scene({
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as Controls;
   const get = useThree((s) => s.get);
+  const canvasEl = useThree((s) => s.gl.domElement);
 
   const rig = useRef<Rig>({ shown: { venue, style }, pending: null, flight: null });
   // The scene on screen: the new venue straight away under reduced motion,
@@ -125,13 +134,17 @@ function Scene({
   const ball = useMemo(() => group.getObjectByName("ball") ?? null, [group]);
 
   useEffect(() => {
+    allowPageScroll(controls, canvasEl);
+  }, [controls, canvasEl]);
+
+  useEffect(() => {
     setStatus(statusRef.current, ss.key, rig.current.flight !== null);
   }, [ss, statusRef]);
 
   // A new venue: jump there under reduced motion, otherwise fly.
   useEffect(() => {
     const r = rig.current;
-    if (venue === r.shown.venue && style === r.shown.style) return;
+    if (!needsLaunch(r, venue, style)) return;
     if (reduced) {
       r.shown = { venue, style };
       r.flight = r.pending = null;
@@ -218,11 +231,9 @@ export function Ground3D({
       <div
         ref={statusRef}
         data-ground3d=""
-        data-venue={style.key}
-        data-flying="false"
         className="relative overflow-hidden rounded-2xl shadow-md"
       >
-        <div aria-hidden="true" className="aspect-[344/330] w-full">
+        <div aria-hidden="true" className="aspect-[344/330] max-h-[380px] w-full">
           <Canvas
             dpr={[1, 2]}
             shadows="soft"

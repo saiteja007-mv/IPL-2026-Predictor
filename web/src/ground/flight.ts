@@ -52,3 +52,19 @@ export function retarget(f: Flight, to: Vec3, nowS: number): Flight {
   const { pos } = stepFlight({ ...f }, nowS);
   return startFlight(pos, to, nowS, f.durationS);
 }
+
+type Dest = { venue: unknown; style: unknown };
+
+/**
+ * Should a venue prop trigger a new flight? Compare with where the camera is
+ * headed (`pending`), not the scene on screen, so flying A to B and asking for
+ * A again retargets, while a repeated effect run for B does not restart the clock.
+ */
+export function needsLaunch(
+  rig: { shown: Dest; pending: Dest | null },
+  venue: unknown,
+  style: unknown,
+): boolean {
+  const dest = rig.pending ?? rig.shown;
+  return venue !== dest.venue || style !== dest.style;
+}

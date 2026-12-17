@@ -44,6 +44,8 @@ export function GroundSlot({
   if (venue && style && shown?.venue !== venue) setShown({ venue, style });
 
   const [gaveUp, setGaveUp] = useState<string | null>(null);
+  // A give-up only counts for the venue that timed out, and only until its data arrives.
+  if (gaveUp !== null && (venue || gaveUp !== venueKey)) setGaveUp(null);
   useEffect(() => {
     if (venue) return;
     const t = setTimeout(() => setGaveUp(venueKey), LOAD_GRACE_MS);

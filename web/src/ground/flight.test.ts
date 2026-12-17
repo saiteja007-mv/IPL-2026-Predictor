@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { retarget, startFlight, stepFlight, type Vec3 } from "./flight";
+import { needsLaunch, retarget, startFlight, stepFlight, type Vec3 } from "./flight";
 
 const A: Vec3 = [0, 100, 300];
 const B: Vec3 = [90, 400, 700];
@@ -69,5 +69,22 @@ describe("flight", () => {
     expect(stepFlight(g, 1.1).swapNow).toBe(false);
     expect(stepFlight(g, 1.0 + 0.95).swapNow).toBe(true);
     expect(stepFlight(g, 1.0 + 1.0).swapNow).toBe(false);
+  });
+});
+
+describe("needsLaunch", () => {
+  const A = { venue: { n: "a" }, style: { k: "a" } };
+  const B = { venue: { n: "b" }, style: { k: "b" } };
+
+  test("idle: only a different venue launches", () => {
+    const rig = { shown: A, pending: null };
+    expect(needsLaunch(rig, A.venue, A.style)).toBe(false);
+    expect(needsLaunch(rig, B.venue, B.style)).toBe(true);
+  });
+
+  test("flying A to B: a repeat for B does not restart, going back to A does", () => {
+    const rig = { shown: A, pending: B };
+    expect(needsLaunch(rig, B.venue, B.style)).toBe(false);
+    expect(needsLaunch(rig, A.venue, A.style)).toBe(true);
   });
 });
