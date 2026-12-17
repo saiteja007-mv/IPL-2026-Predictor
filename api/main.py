@@ -4,9 +4,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from ipl_core.artifacts import Bundle
 
 from .deps import get_bundle
+from .ratelimit import RateLimiter
 from .routes_catalog import router as catalog_router
+from .routes_predict import router as predict_router
 from .settings import Settings
 from .store import ArtifactStore
+from .validation import register_error_handlers
 
 
 def _rss_mb() -> float | None:
@@ -25,6 +28,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="IPL predictor API")
     app.state.settings = settings
     app.state.store = ArtifactStore(settings.data_root)
+    app.state.limiter = RateLimiter(settings.rate_limit_per_min)
+    register_error_handlers(app)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.web_origins,
@@ -33,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     app.include_router(catalog_router)
+    app.include_router(predict_router)
 
     @app.get("/health")
     def health(request: Request, bundle: Bundle = Depends(get_bundle)):

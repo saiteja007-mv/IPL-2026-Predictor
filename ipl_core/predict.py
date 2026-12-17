@@ -59,13 +59,12 @@ def recommend_impact_player(
     return best_player
 
 
-def predict_match(
+def build_feature_row(
     team1_code, team2_code, venue, toss_winner_code, toss_decision,
-    team1_xi, team2_xi, model, feature_cols, elo_ratings, match_history,
-    ipl_stats, lifetime_stats,
+    team1_xi, team2_xi, elo_ratings, match_history, ipl_stats, lifetime_stats,
     team1_impact_player=None, team2_impact_player=None,
 ):
-    """Run prediction and return results dict."""
+    """Assemble the 25-feature row. Returns (row, info); info is predict_match's result minus the probabilities."""
     # Elo
     t1_elo = elo_ratings.get(team1_code, 1500)
     t2_elo = elo_ratings.get(team2_code, 1500)
@@ -146,13 +145,7 @@ def predict_match(
         "experience_diff": t1_exp - t2_exp,
     }])
 
-    prob = model.predict_proba(features[feature_cols])[0]
-    t1_prob = prob[1]
-    t2_prob = prob[0]
-
-    return {
-        "t1_prob": t1_prob,
-        "t2_prob": t2_prob,
+    info = {
         "t1_elo": t1_elo,
         "t2_elo": t2_elo,
         "t1_form": t1_form,
@@ -173,6 +166,23 @@ def predict_match(
         "team1_impact": t1_impact_profile,
         "team2_impact": t2_impact_profile,
     }
+    return features, info
+
+
+def predict_match(
+    team1_code, team2_code, venue, toss_winner_code, toss_decision,
+    team1_xi, team2_xi, model, feature_cols, elo_ratings, match_history,
+    ipl_stats, lifetime_stats,
+    team1_impact_player=None, team2_impact_player=None,
+):
+    """Run prediction and return results dict."""
+    features, info = build_feature_row(
+        team1_code, team2_code, venue, toss_winner_code, toss_decision,
+        team1_xi, team2_xi, elo_ratings, match_history, ipl_stats, lifetime_stats,
+        team1_impact_player, team2_impact_player,
+    )
+    prob = model.predict_proba(features[feature_cols])[0]
+    return {"t1_prob": prob[1], "t2_prob": prob[0], **info}
 
 
 def predict_from_names(b, team1, team2, venue, toss_winner, toss_decision,
