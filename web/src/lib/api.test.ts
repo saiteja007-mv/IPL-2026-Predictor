@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiGet, apiPost } from "./api";
+import { ApiError, apiDelete, apiDownload, apiGet, apiPost } from "./api";
 
 function mockFetch(status: number, body: unknown, statusText = "") {
   const fn = vi.fn().mockImplementation(() =>
@@ -49,5 +49,25 @@ describe("api client", () => {
     const second = (fn.mock.calls[1][1] as RequestInit).headers as Headers;
     expect(first.get("Authorization")).toBe("Bearer abc");
     expect(second.get("Authorization")).toBeNull();
+  });
+
+  it("apiGet and apiDelete send the token; apiDelete accepts 204", async () => {
+    const fn = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fn);
+    await apiDelete("/history/1", { token: "abc" });
+    await apiGet("/history", { token: "abc" });
+    const init = fn.mock.calls[0][1] as RequestInit;
+    expect(init.method).toBe("DELETE");
+    expect((init.headers as Headers).get("Authorization")).toBe("Bearer abc");
+    expect(((fn.mock.calls[1][1] as RequestInit).headers as Headers).get("Authorization")).toBe("Bearer abc");
+  });
+
+  it("apiDownload returns a blob and throws ApiError on 401", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("xlsx-bytes", { status: 200 })));
+    expect(await (await apiDownload("/history/export.xlsx", { token: "t" })).text()).toBe("xlsx-bytes");
+    mockFetch(401, { detail: "session_expired" });
+    const err: unknown = await apiDownload("/x", { token: "t" }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).detail).toBe("session_expired");
   });
 });

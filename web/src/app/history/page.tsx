@@ -1,8 +1,189 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useSession } from "@/auth/useSession";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { apiDelete, apiDownload, apiGet } from "@/lib/api";
+
+type HistoryRow = {
+  id: string | number;
+  created_at?: string;
+  team1: string;
+  team2: string;
+  venue: string;
+  t1_prob: number;
+  t2_prob: number;
+  predicted_winner: string;
+  outcome: { winner: string; correct: boolean } | null;
+};
+
+const BTN = "light-surface-focus h-11 min-h-[44px] cursor-pointer px-4 text-sm font-bold";
+
+function outcomeText(o: HistoryRow["outcome"]): string {
+  if (o === null) return "Not played yet";
+  return o.correct ? "Called it" : "Missed";
+}
+
+function chance(r: HistoryRow): string {
+  const p = r.predicted_winner === r.team1 ? r.t1_prob : r.t2_prob;
+  return `${r.predicted_winner} ${Math.round(p * 100)}%`;
+}
+
 export default function HistoryPage() {
+  const { session, ready, openSignIn, describeError } = useSession();
+  const token = session?.token;
+  const [rows, setRows] = useState<HistoryRow[] | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [toDelete, setToDelete] = useState<HistoryRow | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const fail = useCallback(
+    (e: unknown) => setMessage(describeError(e)),
+    [describeError],
+  );
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    apiGet<HistoryRow[]>("/history", { token })
+      .then((r) => {
+        if (cancelled) return;
+        setRows(r);
+        setMessage(null);
+      })
+      .catch((e: unknown) => {
+        if (!cancelled) fail(e);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, fail]);
+
+  async function confirmDelete() {
+    if (!token || !toDelete) return;
+    setBusy(true);
+    try {
+      await apiDelete(`/history/${toDelete.id}`, { token });
+      setRows((rs) => rs?.filter((r) => r.id !== toDelete.id) ?? rs);
+      setMessage(null);
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+      setToDelete(null);
+    }
+  }
+
+  async function exportXlsx() {
+    if (!token) return;
+    try {
+      const blob = await apiDownload("/history/export.xlsx", { token });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ipl-predictions.xlsx";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      fail(e);
+    }
+  }
+
   return (
-    <section>
-      <h1>History</h1>
-      <p>Your saved predictions will appear here. Coming soon.</p>
+    <section className="flex flex-col gap-4">
+      <h1 className="text-2xl font-extrabold">History</h1>
+
+      {!ready ? (
+        <p role="status">Loading…</p>
+      ) : !session ? (
+        <div className="flex flex-col items-start gap-3">
+          <p>Sign in to see your saved predictions.</p>
+          <Button
+            className={BTN}
+            onClick={() => openSignIn("Sign in to see your history.")}
+          >
+            Sign in
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button className={BTN} onClick={exportXlsx} disabled={!rows?.length}>
+              Export to Excel
+            </Button>
+            <p role="status" className="font-bold">
+              {message}
+            </p>
+          </div>
+
+          {rows === null ? (
+            !message && <p role="status">Loading your predictions…</p>
+          ) : rows.length === 0 ? (
+            <p>No saved predictions yet. Save one from the Match screen.</p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {rows.map((r) => (
+                <li
+                  key={r.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-current/30 p-3"
+                >
+                  <div className="flex flex-col gap-1">
+                    <p className="font-extrabold">
+                      {r.team1} vs {r.team2}
+                    </p>
+                    <p className="text-sm">{r.venue}</p>
+                    <p className="text-sm">
+                      Chance: {chance(r)} &middot;{" "}
+                      <strong>{outcomeText(r.outcome)}</strong>
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    className={BTN}
+                    onClick={() => setToDelete(r)}
+                    aria-label={`Delete ${r.team1} vs ${r.team2} prediction`}
+                  >
+                    Delete
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+
+      <Dialog open={toDelete !== null} onOpenChange={(o) => !o && setToDelete(null)}>
+        <DialogContent showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>Delete this prediction?</DialogTitle>
+            <DialogDescription>
+              {toDelete && `${toDelete.team1} vs ${toDelete.team2}. `}
+              This is permanent and cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" className={BTN} onClick={() => setToDelete(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              className={BTN}
+              disabled={busy}
+              onClick={confirmDelete}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

@@ -14,13 +14,14 @@ function baseUrl(): string {
   return (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 }
 
-async function request<T>(
+async function send(
   path: string,
   init: RequestInit,
   token?: string,
-): Promise<T> {
+  accept = "application/json",
+): Promise<Response> {
   const headers = new Headers(init.headers);
-  headers.set("Accept", "application/json");
+  headers.set("Accept", accept);
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
   const res = await fetch(`${baseUrl()}${path}`, { ...init, headers });
@@ -36,12 +37,34 @@ async function request<T>(
     }
     throw new ApiError(res.status, detail);
   }
+  return res;
+}
+
+async function request<T>(
+  path: string,
+  init: RequestInit,
+  token?: string,
+): Promise<T> {
+  const res = await send(path, init, token);
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 
-export function apiGet<T>(path: string): Promise<T> {
-  return request<T>(path, { method: "GET" });
+export function apiGet<T>(path: string, opts?: { token?: string }): Promise<T> {
+  return request<T>(path, { method: "GET" }, opts?.token);
+}
+
+export function apiDelete(path: string, opts: { token: string }): Promise<void> {
+  return request<void>(path, { method: "DELETE" }, opts.token);
+}
+
+/** Fetch a file (e.g. the xlsx export). Throws ApiError like the JSON calls. */
+export async function apiDownload(
+  path: string,
+  opts: { token: string },
+): Promise<Blob> {
+  const res = await send(path, { method: "GET" }, opts.token, "*/*");
+  return res.blob();
 }
 
 export function apiPost<T>(

@@ -8,12 +8,14 @@ import { apiGet, apiPost } from "@/lib/api";
 import { DecisionToggle } from "./DecisionToggle";
 import { Deck } from "./Deck";
 import { LiveRegion } from "./LiveRegion";
+import { SaveButton } from "./SaveButton";
 import { ScoreBar } from "./ScoreBar";
 import { StaleBanner } from "./StaleBanner";
 import {
   fieldingTeam,
   initialState,
   reduce,
+  toPredictBody,
   type MatchAction,
   type MatchState,
   type SquadsOut,
@@ -254,6 +256,14 @@ function MatchScreenLoaded({
       />
 
       <StaleBanner stale={prediction.stale} />
+
+      <SaveButton
+        setup={toPredictBody(state)}
+        result={prediction.result}
+        stale={prediction.stale}
+        loading={prediction.loading}
+        post={post}
+      />
 
       <VenueStrip
         venues={venues}

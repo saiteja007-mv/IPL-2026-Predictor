@@ -4,6 +4,8 @@ import {
   Atkinson_Hyperlegible,
   Big_Shoulders,
 } from "next/font/google";
+import { AccountControl } from "@/auth/AccountControl";
+import { AuthProvider } from "@/auth/AuthProvider";
 import { MainNav } from "@/components/main-nav";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
@@ -40,14 +42,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <header className="site-header">
-          <MainNav />
-        </header>
-        <TooltipProvider>
-          <main id="main" className="site-main">
-            {children}
-          </main>
-        </TooltipProvider>
+        <AuthProvider>
+          <header className="site-header">
+            <MainNav />
+            <AccountControl />
+          </header>
+          <TooltipProvider>
+            <main id="main" className="site-main">
+              {children}
+            </main>
+          </TooltipProvider>
+        </AuthProvider>
       </body>
     </html>
   );
