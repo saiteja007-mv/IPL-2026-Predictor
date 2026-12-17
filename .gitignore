@@ -37,3 +37,6 @@ output/IPL_2026_Predictions_NEW.xlsx
 output/IPL_2026_Predictions_live.xlsx
 Datasets/all_json.zip
 backup/
+
+# brainstorm mockups
+.superpowers/
