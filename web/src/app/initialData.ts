@@ -25,6 +25,18 @@ async function fetchMatchData(base: string): Promise<MatchData> {
 }
 
 /**
+ * Called when the API could not be reached. The page's cache lifetime is the shortest of the caches
+ * it touched, so this keeps the data-less page from being served for the full hour: it is rebuilt
+ * within a minute and tries the API again. (The failed fetch itself is never cached: the error
+ * escapes `fetchMatchData`.)
+ */
+async function expireSoon(): Promise<null> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 300, expire: 300 });
+  return null;
+}
+
+/**
  * Squads and venues for the first paint. Rendered into the page on the server
  * so the match screen shows without waiting for JavaScript and two round
  * trips (what keeps Largest Contentful Paint inside budget on mobile). Null
@@ -37,6 +49,6 @@ export async function loadMatchData(): Promise<MatchData | null> {
     return await fetchMatchData(base);
   } catch (err) {
     console.warn("loadMatchData: falling back to the client fetch:", err);
-    return null;
+    return expireSoon();
   }
 }

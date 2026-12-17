@@ -18,11 +18,13 @@ export function LiveRegion({
   const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
-    if (t1Prob === undefined || t1Prob === null || !Number.isFinite(t1Prob)) {
-      return;
-    }
-    const p = Math.round(t1Prob * 100);
-    const next = `${team1Name} ${p} percent, ${team2Name} ${100 - p} percent.`;
+    // No result for this matchup (yet): clear the old sentence rather than leave another matchup's number.
+    const known =
+      t1Prob !== undefined && t1Prob !== null && Number.isFinite(t1Prob);
+    const p = known ? Math.round(t1Prob * 100) : 0;
+    const next = known
+      ? `${team1Name} ${p} percent, ${team2Name} ${100 - p} percent.`
+      : "";
     const timer = setTimeout(() => {
       setAnnouncement(next);
     }, ANNOUNCE_DELAY_MS);

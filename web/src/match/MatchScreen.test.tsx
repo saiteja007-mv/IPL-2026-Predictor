@@ -1,7 +1,12 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { components } from "@/lib/api-types";
-import { STALE_PREDICTION, tooManyOverseas } from "./copy";
+import {
+  PREDICTION_UNREACHABLE,
+  STALE_PREDICTION,
+  XI_NEEDS_ELEVEN,
+  tooManyOverseas,
+} from "./copy";
 import { formatStatsSource } from "./CardDetails";
 import { LiveRegion } from "./LiveRegion";
 import { MatchScreen } from "./MatchScreen";
@@ -339,6 +344,10 @@ describe("MatchScreen", () => {
     // contribution > 0 -> bar on team1 side, labelled with MI
     const homeRow = rows[0] as HTMLElement;
     expect(homeRow.querySelector("[data-bar-side='team1']")).not.toBeNull();
+    // every bar carries the outline that keeps dark team colours visible (WCAG 1.4.11)
+    expect(
+      homeRow.querySelector("[data-bar-side='team1']")?.getAttribute("style"),
+    ).toMatch(/border: 2px solid/i);
     expect(homeRow.querySelector("[data-bar-side='team2']")).toBeNull();
     expect(within(homeRow).getByText("MI")).toBeInTheDocument();
 
@@ -400,6 +409,96 @@ describe("MatchScreen", () => {
     expect(
       screen.getByRole("button", { name: /MA Chidambaram Stadium/i }),
     ).toBeEnabled();
+  });
+
+  it("a team change clears the deck selection instead of failing the next swap with a wrong error", async () => {
+    vi.useFakeTimers();
+    const { squads, venues, predictOut } = makeFixtures();
+    const get = vi.fn(async (path: string) => (path === "/squads" ? squads : venues));
+    const post = vi.fn(async (path: string) =>
+      path === "/predict" ? predictOut : { player: null },
+    );
+
+    render(<MatchScreen get={get} post={post} />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const xi = () => screen.getByRole("region", { name: /Playing XI/i });
+    const bench = () => screen.getByRole("region", { name: /Bench/i });
+    const press = (el: HTMLElement) => {
+      el.focus();
+      fireEvent.keyDown(el, { key: "Enter" });
+    };
+
+    // Make a non-default XI (Karn in, Rohit out) and select Karn.
+    press(within(xi()).getByRole("button", { name: /Rohit Sharma/i }));
+    press(within(bench()).getByRole("button", { name: /Karn Sharma/i }));
+    const karn = within(xi()).getByRole("button", { name: /Karn Sharma/i });
+    press(karn);
+    expect(karn).toHaveAttribute("aria-pressed", "true");
+
+    // Swapping the teams resets both XIs to their defaults: Karn is back on the bench.
+    fireEvent.click(screen.getByRole("button", { name: "Swap teams" }));
+    expect(
+      within(bench()).getByRole("button", { name: /Karn Sharma/i }),
+    ).toBeInTheDocument();
+
+    // The old selection is gone, so a bench tap asks for a pick first (no "exactly 11" error).
+    press(within(bench()).getByRole("button", { name: /Reece Topley/i }));
+    expect(screen.queryByText(XI_NEEDS_ELEVEN)).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByText(/Pick a card in the XI/i)).toBeInTheDocument();
+  });
+
+  it("after a team change the old matchup's number is neither shown nor announced", async () => {
+    vi.useFakeTimers();
+    const { squads, venues, predictOut } = makeFixtures();
+    const get = vi.fn(async (path: string) => (path === "/squads" ? squads : venues));
+    let failPredict = false;
+    const post = vi.fn(async (path: string) => {
+      if (path === "/predict") {
+        if (failPredict) throw new Error("Network down");
+        return predictOut;
+      }
+      return { player: null };
+    });
+
+    render(<MatchScreen get={get} post={post} />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+      await Promise.resolve();
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(screen.getByTestId("score-team1")).toHaveTextContent("62%");
+    expect(screen.getByTestId("live-region")).toHaveTextContent(
+      "Mumbai Indians 62 percent",
+    );
+
+    failPredict = true;
+    fireEvent.click(screen.getByRole("button", { name: "Swap teams" }));
+
+    // Straight away: pending, not the old number under the new names.
+    expect(screen.getByTestId("score-team1")).toHaveTextContent("–");
+    expect(screen.getByTestId("score-team2")).toHaveTextContent("–");
+
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+      await Promise.resolve();
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(screen.getByTestId("score-team1")).toHaveTextContent("–");
+    expect(screen.getByTestId("live-region")).toBeEmptyDOMElement();
+    // No result for this matchup, so the banner must not claim to show "the last result".
+    expect(screen.getByText(PREDICTION_UNREACHABLE)).toBeInTheDocument();
+    expect(screen.queryByText(STALE_PREDICTION)).not.toBeInTheDocument();
   });
 
   it("the recommended bench card is labelled Recommended", async () => {

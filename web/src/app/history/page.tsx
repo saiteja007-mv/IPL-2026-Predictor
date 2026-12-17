@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "@/auth/useSession";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +24,8 @@ type HistoryRow = {
   predicted_winner: string;
   outcome: { winner: string; correct: boolean } | null;
 };
+
+const REVOKE_DELAY_MS = 250;
 
 // Buttons on the dark page: explicit colours and the light focus ring.
 const PAGE_BTN =
@@ -75,6 +77,8 @@ function HistoryList({ token }: { token: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<HistoryRow | null>(null);
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const exportingRef = useRef(false);
 
   const fail = useCallback(
     (e: unknown) => setMessage(describeError(e)),
@@ -113,6 +117,9 @@ function HistoryList({ token }: { token: string }) {
   }
 
   async function exportXlsx() {
+    if (exportingRef.current) return; // a second click while the first is in flight
+    exportingRef.current = true;
+    setExporting(true);
     try {
       const blob = await apiDownload("/history/export.xlsx", { token });
       const url = URL.createObjectURL(blob);
@@ -120,9 +127,13 @@ function HistoryList({ token }: { token: string }) {
       a.href = url;
       a.download = "ipl-predictions.xlsx";
       a.click();
-      URL.revokeObjectURL(url);
+      // Some browsers start the download after click() returns; revoking at once can cancel it.
+      setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
     } catch (e) {
       fail(e);
+    } finally {
+      exportingRef.current = false;
+      setExporting(false);
     }
   }
 
@@ -133,7 +144,7 @@ function HistoryList({ token }: { token: string }) {
           type="button"
           className={PRIMARY}
           onClick={exportXlsx}
-          disabled={!rows?.length}
+          disabled={!rows?.length || exporting}
         >
           Export to Excel
         </button>

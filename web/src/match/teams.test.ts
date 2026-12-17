@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TEAMS } from "./teams";
+import { BAR_OUTLINE, BAR_TRACK } from "./WhyBars";
 
 function channel(v: number): number {
   const c = v / 255;
@@ -29,5 +30,20 @@ describe("teams", () => {
 
   it.each(TEAMS)("$code text has WCAG contrast >= 4.5 on primary", (t) => {
     expect(contrast(t.text, t.primary)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // WCAG 1.4.11: a bar must reach 3:1 against what it sits on. Fill or outline may carry it.
+  it.each(TEAMS)("$code why-bar stands out from its track at >= 3:1", (t) => {
+    expect(
+      Math.max(contrast(t.primary, BAR_TRACK), contrast(BAR_OUTLINE, BAR_TRACK)),
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  it("the dark team colours need the outline (their fill alone fails 3:1)", () => {
+    for (const code of ["GT", "KKR"]) {
+      const t = TEAMS.find((x) => x.code === code)!;
+      expect(contrast(t.primary, BAR_TRACK)).toBeLessThan(3);
+    }
+    expect(contrast(BAR_OUTLINE, BAR_TRACK)).toBeGreaterThanOrEqual(3);
   });
 });

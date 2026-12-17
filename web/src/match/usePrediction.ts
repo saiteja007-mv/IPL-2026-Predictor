@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { apiPost } from "@/lib/api";
+import { ApiError, apiPost } from "@/lib/api";
 import type { components } from "@/lib/api-types";
-import { STALE_PREDICTION } from "./copy";
+import {
+  PREDICTION_RATE_LIMITED,
+  PREDICTION_REFUSED,
+  STALE_PREDICTION,
+} from "./copy";
 import { battingFirstTeam, toPredictBody, type MatchState } from "./state";
 
 export type PredictOut = components["schemas"]["PredictOut"];
@@ -18,6 +22,8 @@ export type PostFn<T = unknown> = (
 
 export type PredictionHookState = {
   result?: PredictOut;
+  /** The two teams `result` was computed for; it is not for any other matchup. */
+  resultTeams?: { team1: string; team2: string };
   stale: boolean;
   error?: string;
   loading: boolean;
@@ -26,6 +32,18 @@ export type PredictionHookState = {
 };
 
 const DEBOUNCE_MS = 250;
+/** A slow API counts as a failure: the stale banner shows instead of an endless "Updating…". */
+export const REQUEST_TIMEOUT_MS = 8000;
+
+const TIMED_OUT = Symbol("prediction request timed out");
+
+function failureMessage(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.status === 429) return PREDICTION_RATE_LIMITED;
+    if (err.status === 422) return PREDICTION_REFUSED;
+  }
+  return STALE_PREDICTION;
+}
 
 function isAbortError(err: unknown, signal: AbortSignal): boolean {
   if (signal.aborted) return true;
@@ -40,7 +58,9 @@ export function usePrediction(
   post: PostFn<PredictOut> = apiPost,
 ): PredictionHookState {
   const [hookState, setHookState] = useState<
-    Omit<PredictionHookState, "settled"> & { resultKey: string | null }
+    Omit<PredictionHookState, "settled" | "resultTeams"> & {
+      resultKey: string | null;
+    }
   >({
     stale: false,
     loading: false,
@@ -65,10 +85,21 @@ export function usePrediction(
 
       setHookState((prev) => (prev.loading ? prev : { ...prev, loading: true }));
 
-      postRef
-        .current("/predict", JSON.parse(bodyKey), {
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      const timeout = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => {
+          controller.abort();
+          reject(TIMED_OUT);
+        }, REQUEST_TIMEOUT_MS);
+      });
+
+      Promise.race([
+        postRef.current("/predict", JSON.parse(bodyKey), {
           signal: controller.signal,
-        })
+        }),
+        timeout,
+      ])
+        .finally(() => clearTimeout(timeoutId))
         .then((res) => {
           if (seq !== seqRef.current) return;
           setHookState({
@@ -81,7 +112,7 @@ export function usePrediction(
         })
         .catch((err: unknown) => {
           if (seq !== seqRef.current) return;
-          if (isAbortError(err, controller.signal)) {
+          if (err !== TIMED_OUT && isAbortError(err, controller.signal)) {
             setHookState((prev) =>
               prev.loading ? { ...prev, loading: false } : prev,
             );
@@ -90,7 +121,7 @@ export function usePrediction(
           setHookState((prev) => ({
             result: prev.result,
             stale: true,
-            error: STALE_PREDICTION,
+            error: failureMessage(err),
             loading: false,
             resultKey: prev.resultKey,
           }));
@@ -106,7 +137,11 @@ export function usePrediction(
   }, [bodyKey]);
 
   const { resultKey, ...rest } = hookState;
-  return { ...rest, settled: resultKey === bodyKey };
+  const resultBody = resultKey ? JSON.parse(resultKey) : null;
+  const resultTeams = resultBody
+    ? { team1: resultBody.team1 as string, team2: resultBody.team2 as string }
+    : undefined;
+  return { ...rest, resultTeams, settled: resultKey === bodyKey };
 }
 
 export function useRecommendedImpact(

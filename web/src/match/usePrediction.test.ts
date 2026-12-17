@@ -1,9 +1,15 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { components } from "@/lib/api-types";
-import { STALE_PREDICTION } from "./copy";
+import { ApiError } from "@/lib/api";
+import {
+  PREDICTION_RATE_LIMITED,
+  PREDICTION_REFUSED,
+  STALE_PREDICTION,
+} from "./copy";
 import type { MatchState } from "./state";
 import {
+  REQUEST_TIMEOUT_MS,
   usePrediction,
   useRecommendedImpact,
   type PostFn,
@@ -265,6 +271,105 @@ describe("usePrediction", () => {
     expect(result.current.stale).toBe(false);
     expect(result.current.error).toBeUndefined();
     expect(result.current.loading).toBe(false);
+  });
+
+  it("a request slower than the timeout marks the result stale and keeps the debounce working", async () => {
+    const r1 = makePredictOut(0.58);
+    const r3 = makePredictOut(0.66);
+    const hang = deferred<PredictOut>();
+    let signal: AbortSignal | undefined;
+    const post = vi
+      .fn<PostFn<PredictOut>>()
+      .mockResolvedValueOnce(r1)
+      .mockImplementationOnce((_p, _b, opts) => {
+        signal = opts?.signal;
+        return hang.promise; // never answers
+      })
+      .mockResolvedValueOnce(r3);
+
+    const { result, rerender } = renderHook(
+      ({ state }) => usePrediction(state, post),
+      { initialProps: { state: makeState({ venueKey: "wankhede" }) } },
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current.result).toEqual(r1);
+
+    rerender({ state: makeState({ venueKey: "chepauk" }) });
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current.loading).toBe(true);
+    expect(result.current.stale).toBe(false);
+
+    await act(async () => {
+      vi.advanceTimersByTime(REQUEST_TIMEOUT_MS - 1);
+    });
+    expect(result.current.stale).toBe(false);
+
+    await act(async () => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(signal?.aborted).toBe(true);
+    expect(result.current.stale).toBe(true);
+    expect(result.current.error).toBe(STALE_PREDICTION);
+    expect(result.current.loading).toBe(false);
+    expect(result.current.settled).toBe(false);
+    expect(result.current.result).toEqual(r1);
+
+    // a new change still goes out after the usual debounce and clears the banner
+    rerender({ state: makeState({ venueKey: "chinnaswamy" }) });
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current.result).toEqual(r3);
+    expect(result.current.stale).toBe(false);
+  });
+
+  it("a quick answer cancels its timeout", async () => {
+    const post = vi.fn<PostFn<PredictOut>>().mockResolvedValue(makePredictOut(0.6));
+    const { result } = renderHook(() => usePrediction(makeState(), post));
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(REQUEST_TIMEOUT_MS * 2);
+    });
+    expect(result.current.stale).toBe(false);
+    expect(result.current.error).toBeUndefined();
+  });
+
+  it("a 429 and a 422 show their own message, not 'can't reach the server'", async () => {
+    const post = vi
+      .fn<PostFn<PredictOut>>()
+      .mockRejectedValueOnce(new ApiError(429, "Too Many Requests"))
+      .mockRejectedValueOnce(new ApiError(422, [{ field: "team1_xi", message: "x" }]));
+    const { result, rerender } = renderHook(
+      ({ state }) => usePrediction(state, post),
+      { initialProps: { state: makeState({ venueKey: "a" }) } },
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current.error).toBe(PREDICTION_RATE_LIMITED);
+    expect(result.current.error).not.toBe(STALE_PREDICTION);
+
+    rerender({ state: makeState({ venueKey: "b" }) });
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current.error).toBe(PREDICTION_REFUSED);
+  });
+
+  it("reports the teams a result belongs to", async () => {
+    const post = vi.fn<PostFn<PredictOut>>().mockResolvedValue(makePredictOut(0.6));
+    const { result } = renderHook(() => usePrediction(makeState(), post));
+    expect(result.current.resultTeams).toBeUndefined();
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current.resultTeams).toEqual({ team1: "MI", team2: "CSK" });
   });
 
   it("does not treat an AbortError as a failure", async () => {

@@ -5,6 +5,14 @@ import { TEAM_BY_CODE } from "./teams";
 
 export type FactorOut = components["schemas"]["FactorOut"];
 
+/** Bar track on the #1F3B4D panel (white at 15%). */
+export const BAR_TRACK = "#415868";
+/**
+ * Dark team colours (GT, KKR) sit at about 2:1 on the track, under the 3:1 WCAG 1.4.11 asks of a
+ * graphic. Every bar gets this edge so it stands out whatever the team colour is.
+ */
+export const BAR_OUTLINE = "#FFFFFF";
+
 export type WhyBarsProps = {
   factors: FactorOut[];
   team1Code: string;
@@ -104,7 +112,8 @@ export function WhyBars({ factors, team1Code, team2Code }: WhyBarsProps) {
                 aria-hidden="true"
               >
                 {/* Team 1 side (bar grows leftward from center) */}
-                <div className="flex h-3 justify-end overflow-hidden rounded-l-full bg-white/15">
+                <div className="flex h-3 justify-end overflow-hidden rounded-l-full"
+                  style={{ backgroundColor: BAR_TRACK }}>
                   {helpsTeam1 && (
                     <div
                       data-bar-side="team1"
@@ -112,6 +121,7 @@ export function WhyBars({ factors, team1Code, team2Code }: WhyBarsProps) {
                       style={{
                         width: `${pct}%`,
                         backgroundColor: t1Color,
+                        border: `2px solid ${BAR_OUTLINE}`,
                       }}
                     />
                   )}
@@ -121,7 +131,8 @@ export function WhyBars({ factors, team1Code, team2Code }: WhyBarsProps) {
                 <div className="h-4 w-0.5 bg-white/60" />
 
                 {/* Team 2 side (bar grows rightward from center) */}
-                <div className="flex h-3 justify-start overflow-hidden rounded-r-full bg-white/15">
+                <div className="flex h-3 justify-start overflow-hidden rounded-r-full"
+                  style={{ backgroundColor: BAR_TRACK }}>
                   {helpsTeam2 && (
                     <div
                       data-bar-side="team2"
@@ -129,6 +140,7 @@ export function WhyBars({ factors, team1Code, team2Code }: WhyBarsProps) {
                       style={{
                         width: `${pct}%`,
                         backgroundColor: t2Color,
+                        border: `2px solid ${BAR_OUTLINE}`,
                       }}
                     />
                   )}

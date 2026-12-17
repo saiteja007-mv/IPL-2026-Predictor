@@ -202,6 +202,40 @@ test("changing the venue to Eden moves aria-pressed @readonly", async ({ page })
   await expect(wankhede).toHaveAttribute("aria-pressed", "false");
 });
 
+test("the 3D ground draws nothing while idle and again after a venue change @readonly", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.localStorage.removeItem("ground3d");
+    // Count GL draw calls: a canvas that renders every frame makes thousands in a few seconds.
+    const w = window as unknown as { __draws: number };
+    w.__draws = 0;
+    for (const name of ["drawElements", "drawArrays", "drawElementsInstanced", "drawArraysInstanced"]) {
+      const proto = WebGL2RenderingContext.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
+      const orig = proto[name];
+      proto[name] = function (this: unknown, ...args: unknown[]) {
+        w.__draws += 1;
+        return orig.apply(this, args);
+      };
+    }
+  });
+  await openMatch(page);
+  const ground = page.locator("[data-ground3d]");
+  await expect(ground).toBeVisible({ timeout: 60_000 });
+  await expect(ground).toHaveAttribute("data-flying", "false");
+
+  const draws = () => page.evaluate(() => (window as unknown as { __draws: number }).__draws);
+  await page.waitForTimeout(1500); // let the ball and orbit damping settle
+  const before = await draws();
+  await page.waitForTimeout(2000);
+  expect((await draws()) - before).toBeLessThan(5);
+
+  await page.getByRole("group", { name: "Venue" }).getByRole("button", { name: "Eden Gardens" }).click();
+  await expect(ground).toHaveAttribute("data-venue", "eden", { timeout: 30_000 });
+  await expect(ground).toHaveAttribute("data-flying", "false", { timeout: 30_000 });
+  expect(await draws()).toBeGreaterThan(before + 20); // the flight did draw
+});
+
 test("the OpenStreetMap credit shows in 3D mode and with 3D off @readonly", async ({
   page,
 }) => {
@@ -257,8 +291,19 @@ test("an unreachable prediction server shows the stale banner and keeps controls
   await openMatch(page);
   await page.route("**/predict", (route) => route.abort());
 
-  await page.getByRole("button", { name: "Swap teams" }).click();
+  // Same matchup: the last result stays on screen, flagged.
+  await page
+    .getByRole("group", { name: "Venue" })
+    .getByRole("button", { name: "Eden Gardens" })
+    .click();
   await expect(page.getByText(STALE)).toBeVisible();
+  await expect(page.getByTestId("score-team1")).toHaveText(/\d+%/);
+
+  // Different matchup: the old number must not show under the new teams.
+  await page.getByRole("button", { name: "Swap teams" }).click();
+  await expect(page.getByText(STALE)).toHaveCount(0);
+  await expect(page.getByText("Can't reach the prediction server.")).toBeVisible();
+  await expect(page.getByTestId("score-team1")).toHaveText("–");
 
   await expect(page.getByLabel("Team 1")).toBeEnabled();
   await expect(page.getByLabel("Team 2")).toBeEnabled();

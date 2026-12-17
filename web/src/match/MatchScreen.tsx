@@ -5,6 +5,7 @@ import { Field2D } from "@/ground/Field2D";
 import type { GroundSlotContext } from "@/ground/types";
 import { loadVenue, type VenueData } from "@/ground/venueData";
 import { apiGet, apiPost } from "@/lib/api";
+import { PREDICTION_UNREACHABLE, STALE_PREDICTION } from "./copy";
 import { DecisionToggle } from "./DecisionToggle";
 import { Deck } from "./Deck";
 import { LiveRegion } from "./LiveRegion";
@@ -209,8 +210,17 @@ function MatchScreenLoaded({
   const fieldingMeta = TEAM_BY_CODE[fieldingCode];
   const fieldingXi = state.xi[fieldingCode] ?? [];
 
+  // A result belongs to the matchup it was computed for. After a team change the old number
+  // must not show (or be announced) under the new names, so it stays pending until the new one lands.
+  const result =
+    prediction.result &&
+    prediction.resultTeams?.team1 === state.team1 &&
+    prediction.resultTeams?.team2 === state.team2
+      ? prediction.result
+      : undefined;
+
   // 0 is team1's end, 1 is team2's end; before first result, ballT = 0.5
-  const ballT = prediction.result ? 1 - prediction.result.t1_prob : 0.5;
+  const ballT = result ? 1 - result.t1_prob : 0.5;
 
   const deckTeamCode =
     activeDeckTeam === state.team1 || activeDeckTeam === state.team2
@@ -252,18 +262,26 @@ function MatchScreenLoaded({
       <ScoreBar
         team1={state.team1}
         team2={state.team2}
-        t1Prob={prediction.result?.t1_prob}
+        t1Prob={result?.t1_prob}
         venueLabel={selectedVenue?.label ?? state.venueKey}
         venueCity={selectedVenue?.city}
         loading={prediction.loading}
-        warnings={prediction.result?.warnings ?? []}
+        warnings={result?.warnings ?? []}
       />
 
-      <StaleBanner stale={prediction.stale} />
+      <StaleBanner
+        stale={prediction.stale}
+        message={
+          // "Showing the last result" would be untrue when no result is shown for this matchup.
+          !result && prediction.error === STALE_PREDICTION
+            ? PREDICTION_UNREACHABLE
+            : prediction.error
+        }
+      />
 
       <SaveButton
         setup={toPredictBody(state)}
-        result={prediction.result}
+        result={result}
         stale={prediction.stale}
         loading={prediction.loading || !prediction.settled}
         post={post}
@@ -311,7 +329,7 @@ function MatchScreenLoaded({
           </div>
 
           <WhyBars
-            factors={prediction.result?.factors ?? []}
+            factors={result?.factors ?? []}
             team1Code={state.team1}
             team2Code={state.team2}
           />
@@ -356,7 +374,7 @@ function MatchScreenLoaded({
 
           {deckTeam && (
             <Deck
-              key={deckTeamCode}
+              key={`${deckTeamCode}:${state.team1}:${state.team2}`}
               teamCode={deckTeamCode}
               team={deckTeam}
               xi={state.xi[deckTeamCode] ?? []}
@@ -385,7 +403,7 @@ function MatchScreenLoaded({
       <LiveRegion
         team1Name={squads.teams[state.team1]?.name ?? t1Meta?.name ?? state.team1}
         team2Name={squads.teams[state.team2]?.name ?? t2Meta?.name ?? state.team2}
-        t1Prob={prediction.result?.t1_prob}
+        t1Prob={result?.t1_prob}
       />
     </section>
   );

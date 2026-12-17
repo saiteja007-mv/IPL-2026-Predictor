@@ -21,6 +21,7 @@ import {
   type Flight,
   type Vec3,
 } from "./flight";
+import { ballSettled, frameDt, watchVisibility } from "./renderLoop";
 import type { VenueStyle } from "./styles";
 import type { VenueData } from "./venueData";
 
@@ -102,6 +103,9 @@ function rollBall(ball: THREE.Object3D, targetZ: number, k: number) {
   ball.rotation.x -= (targetZ - ball.position.z) * 0.3;
 }
 
+// The canvas renders on demand, so r3f's clock stands still while idle. Flights use the wall clock.
+const wallS = () => performance.now() / 1000;
+
 function Scene({
   venue,
   style,
@@ -110,13 +114,19 @@ function Scene({
   reduced,
   onFielderTap,
   statusRef,
+  visibleRef,
+  invalidateRef,
 }: Omit<Ground3DProps, "fieldingXI"> & {
   reduced: boolean;
   statusRef: RefObject<HTMLDivElement | null>;
+  /** false while the canvas is scrolled off screen: no new frames are requested. */
+  visibleRef: RefObject<boolean>;
+  /** Lets the parent ask for a frame (when the canvas scrolls back into view). */
+  invalidateRef: RefObject<(() => void) | null>;
 }) {
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as Controls;
-  const get = useThree((s) => s.get);
+  const invalidate = useThree((s) => s.invalidate);
   const canvasEl = useThree((s) => s.gl.domElement);
 
   const rig = useRef<Rig>({ shown: { venue, style }, pending: null, flight: null });
@@ -138,6 +148,13 @@ function Scene({
   }, [controls, canvasEl]);
 
   useEffect(() => {
+    invalidateRef.current = invalidate;
+    return () => {
+      invalidateRef.current = null;
+    };
+  }, [invalidate, invalidateRef]);
+
+  useEffect(() => {
     setStatus(statusRef.current, ss.key, rig.current.flight !== null);
   }, [ss, statusRef]);
 
@@ -151,14 +168,23 @@ function Scene({
       jumpTo(camera, controls, cameraFor(venue));
       return;
     }
-    launch(r, camera, controls, { venue, style }, get().clock.elapsedTime);
+    launch(r, camera, controls, { venue, style }, wallS());
     setStatus(statusRef.current, r.shown.style.key, true);
-  }, [venue, style, reduced, camera, controls, get, statusRef]);
+  }, [venue, style, reduced, camera, controls, statusRef]);
+
+  // Anything that changes what is drawn asks for a frame; otherwise the canvas stays idle.
+  useEffect(() => {
+    invalidate();
+  }, [invalidate, group, ballT, fielderColor, venue, style, reduced]);
 
   useFrame((state, dt) => {
-    const swap = advance(rig.current, camera, controls, state.clock.elapsedTime, statusRef.current);
+    const swap = advance(rig.current, camera, controls, wallS(), statusRef.current);
     if (swap) setFlown(swap);
-    if (ball) rollBall(ball, ballZ(ballT), reduced ? 1 : 1 - Math.exp(-dt * 3.7)); // ≈ 6% a frame at 60 fps
+    const targetZ = ballZ(ballT);
+    if (ball) rollBall(ball, targetZ, reduced ? 1 : 1 - Math.exp(-frameDt(dt) * 3.7)); // ≈ 6% a frame at 60 fps
+    // Keep drawing only while something is still moving (and the canvas can be seen).
+    const moving = rig.current.flight !== null || (ball !== null && !ballSettled(ball.position.z, targetZ));
+    if (moving && visibleRef.current) state.invalidate();
   });
 
   const tap = (e: ThreeEvent<MouseEvent>) => {
@@ -168,6 +194,7 @@ function Scene({
     if (!o) return;
     e.stopPropagation();
     onFielderTap?.(o.userData.i as number);
+    invalidate();
   };
 
   return (
@@ -180,7 +207,7 @@ function Scene({
         intensity={1.8}
         position={[-180, 300, 140]}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0006}
         shadow-normalBias={0.6}
         shadow-camera-left={-320}
@@ -212,6 +239,8 @@ export function Ground3D({
   onFielderTap,
 }: Ground3DProps) {
   const statusRef = useRef<HTMLDivElement>(null);
+  const visibleRef = useRef(true);
+  const invalidateRef = useRef<(() => void) | null>(null);
   const [tapped, setTapped] = useState<number | null>(null);
   const [reduced] = useState(
     () =>
@@ -219,6 +248,14 @@ export function Ground3D({
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+  useEffect(() => {
+    const el = statusRef.current;
+    if (!el) return;
+    return watchVisibility(el, (visible) => {
+      visibleRef.current = visible;
+      if (visible) invalidateRef.current?.(); // pick up a flight or roll that paused off screen
+    });
+  }, []);
   const initialCamera = useMemo(() => cameraFor(venue), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const caption =
@@ -235,7 +272,8 @@ export function Ground3D({
       >
         <div aria-hidden="true" className="aspect-[344/330] max-h-[380px] w-full">
           <Canvas
-            dpr={[1, 2]}
+            frameloop="demand"
+            dpr={[1, 1.5]}
             shadows="soft"
             camera={{ position: initialCamera, fov: 42, near: 1, far: 4000 }}
             gl={{ antialias: true }}
@@ -251,6 +289,8 @@ export function Ground3D({
                 onFielderTap?.(i);
               }}
               statusRef={statusRef}
+              visibleRef={visibleRef}
+              invalidateRef={invalidateRef}
             />
           </Canvas>
         </div>

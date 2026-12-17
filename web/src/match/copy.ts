@@ -6,6 +6,15 @@ export const IMPACT_MUST_BE_BENCH =
 export const STALE_PREDICTION =
   "Can't reach the prediction server. Showing the last result.";
 
+/** Shown instead of the "last result" line when there is no result for this matchup. */
+export const PREDICTION_UNREACHABLE = "Can't reach the prediction server.";
+
+export const PREDICTION_REFUSED =
+  "The server didn't accept this setup. Reload the page to refresh the squads.";
+
+export const PREDICTION_RATE_LIMITED =
+  "Too many requests. Wait a moment and try again.";
+
 export const TEAM_PLAYS_ITSELF = "A team can't play itself.";
 
 export function tooManyOverseas(team: string): string {

@@ -86,6 +86,33 @@ describe("History page", () => {
     expect(names).toEqual(["ipl-predictions.xlsx"]);
   });
 
+  it("revokes the blob URL after the click, not during it, and ignores a double click", async () => {
+    vi.mocked(getSupabase).mockReturnValue(
+      fakeSupabase({ email: "a@example.test" }).client as never,
+    );
+    vi.spyOn(api, "apiGet").mockResolvedValue(ROWS);
+    const dl = vi.spyOn(api, "apiDownload").mockResolvedValue(new Blob(["x"]));
+    const revoke = vi.fn();
+    vi.stubGlobal(
+      "URL",
+      Object.assign(URL, { createObjectURL: () => "blob:test", revokeObjectURL: revoke }),
+    );
+    const revokedAtClick: number[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {
+      revokedAtClick.push(revoke.mock.calls.length);
+    });
+    mount();
+    await screen.findByText("Not played yet");
+    const btn = screen.getByRole("button", { name: "Export to Excel" });
+    fireEvent.click(btn);
+    fireEvent.click(btn);
+    await waitFor(() => expect(revoke).toHaveBeenCalledWith("blob:test"));
+    expect(dl).toHaveBeenCalledTimes(1);
+    expect(revokedAtClick).toEqual([0]); // nothing revoked when the link was clicked
+    expect(revoke).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(btn).toBeEnabled());
+  });
+
   it("an expired session signs out and opens sign-in", async () => {
     const fake = fakeSupabase({ email: "a@example.test" });
     vi.mocked(getSupabase).mockReturnValue(fake.client as never);
