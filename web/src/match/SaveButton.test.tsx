@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import { AuthProvider } from "@/auth/AuthProvider";
+import { useSession } from "@/auth/useSession";
 import { fakeSupabase } from "@/auth/fakeSupabase";
 import { ApiError } from "@/lib/api";
 import { getSupabase } from "@/lib/supabase";
@@ -9,7 +10,10 @@ import { SaveButton } from "./SaveButton";
 import type { PostFn, PredictOut } from "./usePrediction";
 import type { PredictIn } from "./state";
 
-vi.mock("@/lib/supabase", () => ({ getSupabase: vi.fn() }));
+vi.mock("@/lib/supabase", () => {
+  const getSupabase = vi.fn();
+  return { getSupabase, isSupabaseConfigured: () => getSupabase() !== null };
+});
 
 const SETUP: PredictIn = {
   team1: "MI",
@@ -24,18 +28,29 @@ const SETUP: PredictIn = {
 };
 const RESULT = { t1_prob: 0.62, t2_prob: 0.38 } as PredictOut;
 
-function mount(post: PostFn<unknown>, setup: PredictIn = SETUP) {
-  return render(
+function Who() {
+  const { session, ready } = useSession();
+  return <p>{ready ? (session ? `in:${session.email}` : "guest") : "loading"}</p>;
+}
+
+function tree(post: PostFn<unknown>, extra: Partial<React.ComponentProps<typeof SaveButton>> = {}) {
+  return (
     <AuthProvider>
+      <Who />
       <SaveButton
-        setup={setup}
+        setup={SETUP}
         result={RESULT}
         stale={false}
         loading={false}
         post={post}
+        {...extra}
       />
-    </AuthProvider>,
+    </AuthProvider>
   );
+}
+
+function mount(post: PostFn<unknown>) {
+  return render(tree(post));
 }
 
 beforeEach(() => vi.mocked(getSupabase).mockReset());
@@ -60,9 +75,8 @@ describe("SaveButton", () => {
       .fn()
       .mockRejectedValue(new ApiError(401, "session_expired"));
     mount(post);
-    const btn = await screen.findByRole("button", { name: "Save prediction" });
-    await waitFor(() => expect(btn).toBeEnabled());
-    fireEvent.click(btn);
+    await screen.findByText("in:a@example.test");
+    fireEvent.click(screen.getByRole("button", { name: "Save prediction" }));
     expect(await screen.findByRole("dialog")).toHaveTextContent(
       "Your session expired. Sign in again.",
     );
@@ -75,7 +89,8 @@ describe("SaveButton", () => {
     );
     const post = vi.fn().mockResolvedValue({ id: 1 });
     const view = mount(post);
-    fireEvent.click(await screen.findByRole("button", { name: "Save prediction" }));
+    await screen.findByText("in:a@example.test");
+    fireEvent.click(screen.getByRole("button", { name: "Save prediction" }));
     expect(post).toHaveBeenCalledWith(
       "/history",
       expect.objectContaining({
@@ -91,19 +106,26 @@ describe("SaveButton", () => {
     expect(await screen.findByRole("button", { name: "Saved" })).toBeInTheDocument();
 
     // a changed setup resets Saved back to Save prediction
-    view.rerender(
-      <AuthProvider>
-        <SaveButton
-          setup={{ ...SETUP, toss_decision: "field" }}
-          result={RESULT}
-          stale={false}
-          loading={false}
-          post={post}
-        />
-      </AuthProvider>,
-    );
+    view.rerender(tree(post, { setup: { ...SETUP, toss_decision: "field" } }));
     expect(
       await screen.findByRole("button", { name: "Save prediction" }),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["no result", { result: undefined }],
+    ["a stale result", { stale: true }],
+    ["a result for an older setup (not settled yet)", { loading: true }],
+  ])("is disabled with %s and never posts", async (_name, extra) => {
+    vi.mocked(getSupabase).mockReturnValue(
+      fakeSupabase({ email: "a@example.test" }).client as never,
+    );
+    const post = vi.fn();
+    render(tree(post, extra));
+    await screen.findByText("in:a@example.test");
+    const btn = screen.getByRole("button", { name: "Save prediction" });
+    expect(btn).toBeDisabled();
+    fireEvent.click(btn);
+    expect(post).not.toHaveBeenCalled();
   });
 });

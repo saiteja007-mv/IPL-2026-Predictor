@@ -35,10 +35,12 @@ export function fakeSupabase(user: FakeUser | null = null) {
       emit("SIGNED_IN", session);
       return { data: { session }, error: null };
     }),
-    signUp: vi.fn(async () => ({
-      data: { session: null, user: { id: "u2" } },
-      error: null,
-    })),
+    signUp: vi.fn(
+      async (): Promise<{
+        data: { session: unknown; user: { id: string } };
+        error: null;
+      }> => ({ data: { session: null, user: { id: "u2" } }, error: null }),
+    ),
     signOut: vi.fn(async () => {
       emit("SIGNED_OUT", null);
       return { error: null };

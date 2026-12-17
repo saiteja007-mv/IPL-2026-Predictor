@@ -121,6 +121,35 @@ describe("usePrediction", () => {
     expect(result.current.loading).toBe(false);
   });
 
+  it("is not settled from the moment the setup changes until its own result arrives", async () => {
+    const r1 = makePredictOut(0.6);
+    const r2 = makePredictOut(0.4);
+    const post = vi
+      .fn<PostFn<PredictOut>>()
+      .mockResolvedValueOnce(r1)
+      .mockResolvedValueOnce(r2);
+    const { result, rerender } = renderHook(
+      ({ state }) => usePrediction(state, post),
+      { initialProps: { state: makeState({ venueKey: "v0" }) } },
+    );
+    expect(result.current.settled).toBe(false);
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current.settled).toBe(true);
+
+    rerender({ state: makeState({ venueKey: "v1" }) });
+    // old result still shown, but it belongs to the old setup
+    expect(result.current.result).toEqual(r1);
+    expect(result.current.settled).toBe(false);
+
+    await act(async () => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(result.current.result).toEqual(r2);
+    expect(result.current.settled).toBe(true);
+  });
+
   it("aborts the in-flight request when a newer change starts", async () => {
     const signals: AbortSignal[] = [];
     const d1 = deferred<PredictOut>();

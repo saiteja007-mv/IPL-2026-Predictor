@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AuthProvider } from "@/auth/AuthProvider";
 import { fakeSupabase } from "@/auth/fakeSupabase";
 import * as api from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { getSupabase } from "@/lib/supabase";
 import HistoryPage from "./page";
 
-vi.mock("@/lib/supabase", () => ({ getSupabase: vi.fn() }));
+vi.mock("@/lib/supabase", () => {
+  const getSupabase = vi.fn();
+  return { getSupabase, isSupabaseConfigured: () => getSupabase() !== null };
+});
 
 const ROW = {
   team1: "MI",
@@ -59,5 +63,63 @@ describe("History page", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
     await waitFor(() => expect(del).toHaveBeenCalledWith("/history/1", { token: "tok" }));
     await waitFor(() => expect(screen.queryByText("Not played yet")).toBeNull());
+  });
+
+  it("exports with the token, names the file and revokes the blob URL", async () => {
+    vi.mocked(getSupabase).mockReturnValue(
+      fakeSupabase({ email: "a@example.test" }).client as never,
+    );
+    vi.spyOn(api, "apiGet").mockResolvedValue(ROWS);
+    const dl = vi.spyOn(api, "apiDownload").mockResolvedValue(new Blob(["x"]));
+    const create = vi.fn(() => "blob:test");
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke }));
+    const names: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+    mount();
+    await screen.findByText("Not played yet");
+    fireEvent.click(screen.getByRole("button", { name: "Export to Excel" }));
+    await waitFor(() => expect(revoke).toHaveBeenCalledWith("blob:test"));
+    expect(dl).toHaveBeenCalledWith("/history/export.xlsx", { token: "tok" });
+    expect(names).toEqual(["ipl-predictions.xlsx"]);
+  });
+
+  it("an expired session signs out and opens sign-in", async () => {
+    const fake = fakeSupabase({ email: "a@example.test" });
+    vi.mocked(getSupabase).mockReturnValue(fake.client as never);
+    vi.spyOn(api, "apiGet").mockRejectedValue(new ApiError(401, "session_expired"));
+    mount();
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
+      "Your session expired. Sign in again.",
+    );
+    expect(fake.auth.signOut).toHaveBeenCalled();
+  });
+
+  it("502 shows the plain message and stays signed in", async () => {
+    const fake = fakeSupabase({ email: "a@example.test" });
+    vi.mocked(getSupabase).mockReturnValue(fake.client as never);
+    vi.spyOn(api, "apiGet").mockRejectedValue(new ApiError(502, "history_unavailable"));
+    mount();
+    expect(
+      await screen.findByText("History is unavailable right now. Try again later."),
+    ).toBeInTheDocument();
+    expect(fake.auth.signOut).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Export to Excel" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("drops the previous user's rows after sign-out", async () => {
+    const fake = fakeSupabase({ email: "a@example.test" });
+    vi.mocked(getSupabase).mockReturnValue(fake.client as never);
+    vi.spyOn(api, "apiGet").mockResolvedValue(ROWS);
+    mount();
+    await screen.findByText("Called it");
+    await act(async () => {
+      await fake.auth.signOut();
+    });
+    expect(screen.queryByText("Called it")).toBeNull();
+    expect(screen.getByText("Sign in to see your saved predictions.")).toBeInTheDocument();
   });
 });

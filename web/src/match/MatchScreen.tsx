@@ -261,7 +261,7 @@ function MatchScreenLoaded({
         setup={toPredictBody(state)}
         result={prediction.result}
         stale={prediction.stale}
-        loading={prediction.loading}
+        loading={prediction.loading || !prediction.settled}
         post={post}
       />
 

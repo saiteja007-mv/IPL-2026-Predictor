@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { getSupabase } from "@/lib/supabase";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import { NOT_SET_UP, useSession } from "./useSession";
 
 const FIELD =
@@ -21,7 +21,7 @@ export function SignInDialog() {
   return (
     <Dialog open={dialog.open} onOpenChange={(open) => !open && closeSignIn()}>
       <DialogContent showCloseButton={false}>
-        {getSupabase() ? <SignInForm /> : <NotSetUp />}
+        {isSupabaseConfigured() ? <SignInForm /> : <NotSetUp />}
       </DialogContent>
     </Dialog>
   );

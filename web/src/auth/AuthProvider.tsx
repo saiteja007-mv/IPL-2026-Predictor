@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { Session as SupabaseSession } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 import { SignInDialog } from "./SignInDialog";
 import {
   CHECK_EMAIL,
@@ -44,7 +44,7 @@ function reason(e: unknown): string {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   // Unconfigured means nothing to wait for.
-  const [ready, setReady] = useState(() => getSupabase() === null);
+  const [ready, setReady] = useState(() => !isSupabaseConfigured());
   const [dialog, setDialog] = useState<{ open: boolean; message?: string }>({
     open: false,
   });
@@ -53,11 +53,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const sb = getSupabase();
     if (!sb) return;
     let cancelled = false;
-    sb.auth.getSession().then(({ data }) => {
-      if (cancelled) return;
-      setSession(toSession(data.session));
-      setReady(true);
-    });
+    sb.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!cancelled) setSession(toSession(data.session));
+      })
+      .catch(() => {
+        // treat an unreadable stored session as a guest
+      })
+      .finally(() => {
+        if (!cancelled) setReady(true);
+      });
     const { data } = sb.auth.onAuthStateChange((_event, s) => {
       setSession(toSession(s));
     });
@@ -93,6 +99,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (email: string, password: string, name: string): Promise<AuthResult> => {
       const sb = getSupabase();
       if (!sb) return { ok: false, message: NOT_SET_UP };
+      if (password.length < 6)
+        return { ok: false, message: "Password must be at least 6 characters." };
       try {
         const { data, error } = await sb.auth.signUp({
           email,

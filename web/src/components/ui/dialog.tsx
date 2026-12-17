@@ -39,6 +39,36 @@ function DialogOverlay({
   )
 }
 
+const TABBABLE =
+  'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+
+/**
+ * Keep Tab inside the dialog. base-ui's focus guards alone let focus fall to
+ * the page when Tab is pressed quickly (or when the dialog has one control),
+ * so wrap at the ends ourselves before focus can reach a guard.
+ */
+function trapTab(e: React.KeyboardEvent<HTMLElement>) {
+  if (e.key !== "Tab") return
+  const root = e.currentTarget
+  const items = Array.from(root.querySelectorAll<HTMLElement>(TABBABLE))
+  const active = document.activeElement
+  if (items.length === 0) {
+    e.preventDefault()
+    root.focus()
+    return
+  }
+  const first = items[0]
+  const last = items[items.length - 1]
+  const outside = !(active && root.contains(active)) || active === root
+  if (e.shiftKey && (active === first || outside)) {
+    e.preventDefault()
+    last.focus()
+  } else if (!e.shiftKey && (active === last || outside)) {
+    e.preventDefault()
+    first.focus()
+  }
+}
+
 function DialogContent({
   className,
   children,
@@ -57,6 +87,10 @@ function DialogContent({
           className
         )}
         {...props}
+        onKeyDown={(e) => {
+          props.onKeyDown?.(e)
+          trapTab(e)
+        }}
       >
         {children}
         {showCloseButton && (

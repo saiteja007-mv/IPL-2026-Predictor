@@ -21,6 +21,8 @@ export type PredictionHookState = {
   stale: boolean;
   error?: string;
   loading: boolean;
+  /** false from the moment the setup changes until its own result arrives */
+  settled: boolean;
 };
 
 const DEBOUNCE_MS = 250;
@@ -37,9 +39,12 @@ export function usePrediction(
   state: MatchState,
   post: PostFn<PredictOut> = apiPost,
 ): PredictionHookState {
-  const [hookState, setHookState] = useState<PredictionHookState>({
+  const [hookState, setHookState] = useState<
+    Omit<PredictionHookState, "settled"> & { resultKey: string | null }
+  >({
     stale: false,
     loading: false,
+    resultKey: null,
   });
 
   const seqRef = useRef(0);
@@ -71,6 +76,7 @@ export function usePrediction(
             stale: false,
             error: undefined,
             loading: false,
+            resultKey: bodyKey,
           });
         })
         .catch((err: unknown) => {
@@ -86,6 +92,7 @@ export function usePrediction(
             stale: true,
             error: STALE_PREDICTION,
             loading: false,
+            resultKey: prev.resultKey,
           }));
         });
     }, DEBOUNCE_MS);
@@ -98,7 +105,8 @@ export function usePrediction(
     };
   }, [bodyKey]);
 
-  return hookState;
+  const { resultKey, ...rest } = hookState;
+  return { ...rest, settled: resultKey === bodyKey };
 }
 
 export function useRecommendedImpact(
