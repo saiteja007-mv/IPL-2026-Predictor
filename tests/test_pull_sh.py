@@ -69,7 +69,7 @@ class Fake:
         bindir = tmp / "bin"
         bindir.mkdir()
         for name, body in {
-            "sudo": 'echo "sudo $*" >> "$IPL_CALLS"\n',
+            "sudo": 'echo "sudo $*" >> "$IPL_CALLS"\n[ -z "${IPL_FAKE_SUDO_FAIL:-}" ] || exit 1\n',
             "uv": 'echo "uv $*" >> "$IPL_CALLS"\n[ -z "${IPL_FAKE_UV_FAIL:-}" ] || exit 1\n',
         }.items():
             (bindir / name).write_text("#!/bin/sh\n" + body, newline="\n")
@@ -85,6 +85,7 @@ class Fake:
             "IPL_API_URL": f"{self.url}/commits/main",
             "IPL_TARBALL_URL": f"{self.url}/tar.gz",
             "IPL_PYTHON": sys.executable,
+            "IPL_UV": (bindir / "uv").as_posix(),
             "IPL_CALLS": self.calls.as_posix(),
             "IPL_ALLOW_NO_FLOCK": "1",
             "NO_PROXY": "127.0.0.1",
@@ -286,3 +287,33 @@ def test_second_pull_skips_while_locked(fake):
         assert fake.calls_made() == []
     finally:
         holder.kill()
+        holder.wait()
+
+
+@needs_symlinks
+def test_failed_restart_is_retried_next_run(fake):
+    first_run(fake)
+    sha2 = fake.publish(**{"api/main.py": "# new\n"})
+    sha1 = fake.sha_file()
+    r = fake.run(IPL_FAKE_SUDO_FAIL="1")
+    assert r.returncode != 0
+    assert fake.sha_file() == sha1  # not advanced, so the restart is not forgotten
+    r = fake.run()
+    assert r.returncode == 0, r.stderr
+    assert "up to date" not in r.stdout
+    assert fake.calls_made() == ["sudo systemctl restart ipl-api"] * 2
+    assert fake.sha_file() == sha2
+    assert fake.run().stdout.count("up to date") == 1  # now it is done
+
+
+@needs_symlinks
+def test_failed_install_does_not_cost_the_rollback_release(fake):
+    sha1 = first_run(fake)
+    sha2 = fake.publish(**{"api/requirements.txt": "fastapi==2\n"})
+    assert fake.run(IPL_FAKE_UV_FAIL="1").returncode != 0
+    sha3 = fake.publish(**{"api/requirements.txt": "fastapi==3\n"})
+    r = fake.run()
+    assert r.returncode == 0, r.stderr
+    assert Path(fake.live()).name == sha3
+    assert fake.releases() == sorted([sha1, sha3])
+    assert sha2 not in fake.releases()

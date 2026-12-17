@@ -19,7 +19,10 @@ TARBALL_URL="${IPL_TARBALL_URL:-https://codeload.github.com/${GH_REPO}/tar.gz}" 
 SERVICE="${IPL_SERVICE:-ipl-api}"
 VENV="${IPL_VENV:-${BASE}/venv}"
 PY="${IPL_PYTHON:-python3}"
-UV="${IPL_UV:-uv}"
+UV="${IPL_UV:-${BASE}/bin/uv}"
+# SELinux: uv, its pythons and its cache all live under /opt/ipl, never in $HOME.
+export UV_PYTHON_INSTALL_DIR="${UV_PYTHON_INSTALL_DIR:-${BASE}/python}"
+export UV_CACHE_DIR="${UV_CACHE_DIR:-${BASE}/uv-cache}"
 UA="ipl-pull/1.0"
 
 log() { echo "ipl-pull: $*"; }
@@ -58,7 +61,7 @@ log "new commit ${sha:0:12} (live: ${cur:0:12})"
 [ -e "$LIVE" ] && [ ! -L "$LIVE" ] && die "${LIVE} exists and is not a symlink; move it away first"
 
 # --- 3. download + verify + extract (skipped if that release is already laid down) --------
-if [ ! -f "${REL}/${sha}/.released" ]; then
+if [ ! -f "${REL}/${sha}/.extracted" ]; then
   tgz="${BASE}/tmp/${sha}.tar.gz"
   part="${REL}/.${sha}.partial"
   rm -rf "$tgz" "$part"
@@ -70,7 +73,7 @@ if [ ! -f "${REL}/${sha}/.released" ]; then
   [ -f "${part}/api/requirements.txt" ] && [ -d "${part}/ipl_core" ] || die "release is missing api/ or ipl_core/"
   rm -rf "${REL:?}/${sha}"
   mv "$part" "${REL}/${sha}"
-  touch "${REL}/${sha}/.released"
+  touch "${REL}/${sha}/.extracted"
   rm -f "$tgz"
   log "extracted ${sha:0:12}"
 fi
@@ -97,12 +100,9 @@ if [ "$reqs_changed" = 1 ]; then
   "$UV" pip install --python "$VENV" -r "${new}/api/requirements.txt"
 fi
 
-# --- 6. atomic switch --------------------------------------------------------------------
+# --- 6. atomic switch (idempotent: a re-run after a failed restart repeats this safely) ---
 ln -sfn "$new" "${BASE}/repo.tmp"
 mv -T "${BASE}/repo.tmp" "$LIVE"
-echo "$sha" > "${SHAFILE}.tmp"
-mv "${SHAFILE}.tmp" "$SHAFILE"
-touch "${new}/.released"
 log "switched ${LIVE} -> ${new}"
 
 # --- 7. restart only when python code changed (data-only changes hot-reload in the store) --
@@ -111,15 +111,26 @@ if [ "$code_changed" = 1 ] || [ "$reqs_changed" = 1 ]; then
   sudo systemctl restart "$SERVICE"
 fi
 
-# --- 8. keep the live release plus the newest other one ----------------------------------
-kept=0
+# --- 8. commit: only now does this release count as done. If anything above failed,
+#        current.sha still names the old release, so the next run redoes switch + restart. ---
+echo "$sha" > "${SHAFILE}.tmp"
+mv "${SHAFILE}.tmp" "$SHAFILE"
+touch "${new}/.released"
+
+# --- 9. keep the live release plus the newest other *released* one; drop the rest
+#        (including extracted-only releases whose install or restart never finished) ---
+keep=""
 while read -r f; do
   d="$(dirname "$f")"
   [ "$d" = "$new" ] && continue
-  kept=$((kept + 1))
-  [ "$kept" -le 1 ] && continue
+  keep="$d"
+  break
+done < <(find "$REL" -mindepth 2 -maxdepth 2 -name .released -printf '%T@ %p\n' | sort -rn | cut -d' ' -f2-)
+for d in "${REL}"/*/; do
+  d="${d%/}"
+  [ "$d" = "$new" ] || [ "$d" = "$keep" ] && continue
   log "pruning $(basename "$d" | cut -c1-12)"
   rm -rf "$d"
-done < <(find "$REL" -mindepth 2 -maxdepth 2 -name .released -printf '%T@ %p\n' | sort -rn | cut -d' ' -f2-)
+done
 find "$REL" -maxdepth 1 -name '.*.partial' -exec rm -rf {} + 2>/dev/null || true
 log "done at ${sha:0:12}"
