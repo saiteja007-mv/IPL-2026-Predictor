@@ -35,6 +35,7 @@ export function GroundSlot({
   ballT,
   fallback,
   fieldingColor,
+  battingColor,
 }: GroundSlotContext) {
   const style: VenueStyle | undefined = STYLES[venueKey];
 
@@ -64,6 +65,7 @@ export function GroundSlot({
           fieldingXI={fieldingXI}
           ballT={ballT}
           fielderColor={fieldingColor}
+          battingColor={battingColor}
         />
       ) : (
         fallback

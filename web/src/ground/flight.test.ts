@@ -87,4 +87,23 @@ describe("needsLaunch", () => {
     expect(needsLaunch(rig, B.venue, B.style)).toBe(false);
     expect(needsLaunch(rig, A.venue, A.style)).toBe(true);
   });
+
+  test("the camera turns from one look target to the other", () => {
+    const f = startFlight([0, 9, 0], [9, 9, 9], 0, 1, { lookFrom: [0, 0, 0], lookTo: [10, 2, 4], arc: 0 });
+    expect(stepFlight(f, 0).look).toEqual([0, 0, 0]);
+    expect(stepFlight(f, 0.5).look).toEqual([5, 1, 2]);
+    expect(stepFlight(f, 1).look).toEqual([10, 2, 4]);
+  });
+
+  test("an arc of 0 swoops straight, with no climb", () => {
+    const f = startFlight([0, 100, 0], [0, 0, 0], 0, 1, { arc: 0 });
+    expect(stepFlight(f, 0.5).pos[1]).toBeCloseTo(50);
+  });
+
+  test("retarget keeps the current look as the new start", () => {
+    const f = startFlight([0, 9, 0], [9, 9, 9], 0, 1, { lookTo: [10, 0, 0], arc: 0 });
+    const g = retarget(f, [5, 5, 5], 0.5, { lookTo: [0, 0, 0] });
+    expect(g.lookFrom).toEqual([5, 0, 0]);
+    expect(g.arc).toBe(380);
+  });
 });

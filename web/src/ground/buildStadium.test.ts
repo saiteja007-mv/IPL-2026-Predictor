@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import * as THREE from "three";
 import { beforeAll, describe, expect, test, vi } from "vitest";
-import { buildStadium, disposeGroup } from "./buildStadium";
+import { buildStadium, disposeGroup, paintKits } from "./buildStadium";
 import { STYLES, VENUE_KEYS } from "./styles";
 import type { VenueData } from "./venueData";
 
@@ -63,6 +63,42 @@ describe("buildStadium", () => {
       expect(g.getObjectByName("ball")).toBeTruthy();
       disposeGroup(g);
     }
+  });
+
+  test("every player stands on the grass and each fielder is tappable", () => {
+    const g = buildStadium(load("wankhede"), STYLES.wankhede);
+    const fielders = g.getObjectByName("fielders")!.children;
+    const others = g.getObjectByName("others")!.children;
+    expect(others).toHaveLength(4); // two batters, two umpires
+    g.updateMatrixWorld(true);
+    for (const p of [...fielders, ...others]) {
+      const box = new THREE.Box3();
+      p.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh && o.visible) box.expandByObject(o);
+      });
+      expect(box.min.y).toBeCloseTo(0, 1);
+      expect(box.max.y).toBeGreaterThan(2); // drawn bigger than life
+    }
+    fielders.forEach((f, i) => {
+      expect(f.userData.i).toBe(i);
+      const hits: THREE.Mesh[] = [];
+      f.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh && !m.visible) hits.push(m);
+      });
+      expect(hits).toHaveLength(1); // one invisible capsule takes the taps
+    });
+    disposeGroup(g);
+  });
+
+  test("paintKits colours the fielding and batting shirts separately", () => {
+    const g = buildStadium(load("wankhede"), STYLES.wankhede);
+    paintKits(g, "#004BA0", "#FDB913");
+    const f = g.userData.fielderMaterial as THREE.MeshStandardMaterial;
+    const b = g.userData.batterMaterial as THREE.MeshStandardMaterial;
+    expect(f.color.getHexString()).toBe("004ba0");
+    expect(b.color.getHexString()).toBe("fdb913");
+    disposeGroup(g);
   });
 
   test("buildings are merged into one mesh named 'buildings'", () => {

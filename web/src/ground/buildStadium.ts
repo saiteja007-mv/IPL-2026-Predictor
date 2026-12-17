@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { FIELD_SPOTS } from "./fieldSpots";
+import { FIELD_SPOTS, XI_POS } from "./fieldSpots";
 import type { Vec3 } from "./flight";
+import { buildPlayer, PLAYER_SCALE, POSES, STRIKER, type Kit, type PoseName } from "./players";
 import type { AngleRange, VenueStyle } from "./styles";
 import type { VenueData } from "./venueData";
 
@@ -284,10 +285,10 @@ export function disposeGroup(root: THREE.Object3D) {
   });
 }
 
-/** Paint every fielder's body (they share one material). */
-export function paintFielders(root: THREE.Object3D, color: string) {
-  const m = root.userData.fielderMaterial as THREE.MeshStandardMaterial | undefined;
-  m?.color.set(color);
+/** Paint the team kits: fielders share one shirt material, the batters another. */
+export function paintKits(root: THREE.Object3D, fielding: string, batting: string) {
+  (root.userData.fielderMaterial as THREE.MeshStandardMaterial | undefined)?.color.set(fielding);
+  (root.userData.batterMaterial as THREE.MeshStandardMaterial | undefined)?.color.set(batting);
 }
 
 /**
@@ -691,23 +692,61 @@ export function buildStadium(
   ball.castShadow = true;
   G.add(ball);
 
-  const fielderMat = std({ color: "#ffffff", side: THREE.FrontSide });
+  // players: the fielding XI (tappable), two batters and two umpires
+  const low = (color: string) => mat(color, { side: THREE.FrontSide, flatShading: true });
+  const fielderMat = std({ color: "#ffffff", side: THREE.FrontSide, flatShading: true });
+  const batterMat = std({ color: "#ffffff", side: THREE.FrontSide, flatShading: true });
   G.userData.fielderMaterial = fielderMat;
-  const bodyGeo = new THREE.CapsuleGeometry(1.3, 3.2, 4, 10);
+  G.userData.batterMaterial = batterMat;
+  const skins = ["#C68863", "#8D5A3B", "#E3B38A"].map(low);
+  const kit = (shirt: THREE.Material, i: number, extra: Partial<Kit> = {}): Kit => ({
+    shirt,
+    trousers: low("#F3F2EC"),
+    skin: skins[i % skins.length],
+    shoes: low("#25262B"),
+    head: shirt,
+    headwear: "cap",
+    ...extra,
+  });
+  const place = (p: THREE.Object3D, x: number, z: number, face: Vec3) => {
+    p.scale.setScalar(PLAYER_SCALE);
+    p.position.set(x, 0, z);
+    p.lookAt(face[0], 0, face[2]);
+    return p;
+  };
+  const poseFor = (i: number): PoseName =>
+    XI_POS[i] === "keeping" ? "keeper" : XI_POS[i] === "slip" ? "slip" : XI_POS[i] === "bowling" ? "bowler" : "ready";
+
+  const hitGeo = new THREE.CylinderGeometry(0.6, 0.6, 2, 6); // life-size metres, scaled with the player
+  const hitMat = new THREE.MeshBasicMaterial();
   const fielders = new THREE.Group();
   fielders.name = "fielders";
   FIELD_SPOTS.forEach(([fx, fz], i) => {
-    const f = new THREE.Group();
     const a = Math.atan2(fz, fx);
     const r = Math.hypot(fx, fz) * rF(a) * 0.86;
-    const body = new THREE.Mesh(bodyGeo, fielderMat);
-    body.position.y = 2.9;
-    body.castShadow = true;
-    f.add(body);
-    f.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+    const f = place(buildPlayer(POSES[poseFor(i)], kit(fielderMat, i)), Math.cos(a) * r, Math.sin(a) * r, STRIKER);
+    const hit = new THREE.Mesh(hitGeo, hitMat); // invisible, easy to tap on a phone
+    hit.visible = false;
+    hit.position.y = 1;
+    f.add(hit);
     f.userData.i = i;
     fielders.add(f);
   });
   G.add(fielders);
+
+  const bat = low("#D9B77E");
+  const others = new THREE.Group();
+  others.name = "others";
+  others.add(
+    place(buildPlayer(POSES.batter, kit(batterMat, 1, { headwear: "helmet", bat })), STRIKER[0], STRIKER[2], [9, 0, STRIKER[2]]),
+    place(buildPlayer(POSES.standing, kit(batterMat, 2, { headwear: "helmet", bat })), 2.8, -10.4, STRIKER),
+  );
+  const umpire = (i: number) =>
+    kit(low("#F4F4F0"), i, { trousers: low("#2C2F3B"), head: low("#EFE6D2"), headwear: "hat" });
+  others.add(
+    place(buildPlayer(POSES.standing, umpire(0)), 0, -13, STRIKER),
+    place(buildPlayer(POSES.standing, umpire(2)), -24, 8.84, [0, 0, 8.84]),
+  );
+  G.add(others);
   return G;
 }

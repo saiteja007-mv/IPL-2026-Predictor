@@ -2,7 +2,7 @@
 
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three/examples/jsm/controls/OrbitControls.js";
 import {
@@ -10,7 +10,7 @@ import {
   buildStadium,
   cameraFor,
   disposeGroup,
-  paintFielders,
+  paintKits,
 } from "./buildStadium";
 import { XI_POS } from "./fieldSpots";
 import {
@@ -21,6 +21,7 @@ import {
   type Flight,
   type Vec3,
 } from "./flight";
+import { fielderView } from "./players";
 import { ballSettled, frameDt, watchVisibility } from "./renderLoop";
 import type { VenueStyle } from "./styles";
 import type { VenueData } from "./venueData";
@@ -32,6 +33,8 @@ export type Ground3DProps = {
   /** 0 is team 1's end, 1 is team 2's end. */
   ballT: number;
   fielderColor?: string;
+  /** Batting team's primary colour, for the two batters. */
+  battingColor?: string;
   onFielderTap?: (i: number) => void;
 };
 
@@ -39,7 +42,17 @@ type Shown = { venue: VenueData; style: VenueStyle };
 
 // The imperative camera work lives in plain functions: it mutates three.js
 // objects every frame, which is the opposite of what React render code does.
-type Rig = { shown: Shown; pending: Shown | null; flight: Flight | null };
+type Rig = {
+  shown: Shown;
+  pending: Shown | null;
+  flight: Flight | null;
+  /** Where the camera looks now. */
+  look: Vec3;
+  /** The fielder whose view the camera is in (or heading to); null is the view from above. */
+  view: number | null;
+};
+const ORIGIN: Vec3 = [0, 0, 0];
+const VIEW_FLIGHT_S = 1.3;
 type Camera = THREE.Camera;
 type Controls = OrbitControlsImpl | null;
 
@@ -56,19 +69,60 @@ function allowPageScroll(controls: Controls, canvas: HTMLElement) {
   for (const el of [controls?.domElement, canvas]) if (el) el.style.touchAction = "pan-y";
 }
 
-function jumpTo(camera: Camera, controls: Controls, to: Vec3) {
+function jumpTo(camera: Camera, controls: Controls, rig: Rig, to: Vec3, look: Vec3) {
   camera.position.set(...to);
-  camera.lookAt(0, 0, 0);
-  controls?.target.set(0, 0, 0);
+  camera.lookAt(...look);
+  rig.look = look;
+  controls?.target.set(...look);
+  if (controls) controls.enabled = rig.view === null; // a fielder's view stays put
 }
 
 function launch(rig: Rig, camera: Camera, controls: Controls, next: Shown, nowS: number) {
   const to = cameraFor(next.venue);
   rig.pending = next;
+  rig.view = null;
   rig.flight = rig.flight
-    ? retarget(rig.flight, to, nowS)
-    : startFlight(camera.position.toArray() as Vec3, to, nowS);
+    ? retarget(rig.flight, to, nowS, {}, 1.8)
+    : startFlight(camera.position.toArray() as Vec3, to, nowS, 1.8, { lookFrom: rig.look });
   if (controls) controls.enabled = false;
+}
+
+/** Camera spot for a fielder's view, from where he stands in the built scene. */
+function viewOf(group: THREE.Object3D, i: number) {
+  const f = group.getObjectByName("fielders")?.children.find((c) => c.userData.i === i);
+  return f ? fielderView(f.position.x, f.position.z, (f.userData.top as number) * f.scale.y) : null;
+}
+
+/** Send the camera into fielder `i`'s view (null: back up above); false if it stays put. */
+function aim(
+  rig: Rig,
+  camera: Camera,
+  controls: Controls,
+  group: THREE.Object3D,
+  i: number | null,
+  reduced: boolean,
+  el: HTMLElement | null,
+): boolean {
+  if (rig.pending || i === rig.view) return false; // mid-way to another venue, or already there
+  const dest = i === null ? { pos: cameraFor(rig.shown.venue), look: ORIGIN } : viewOf(group, i);
+  if (!dest) return false;
+  rig.view = i;
+  if (reduced) {
+    rig.flight = null;
+    jumpTo(camera, controls, rig, dest.pos, dest.look);
+    return true;
+  }
+  const opts = { lookTo: dest.look, arc: 0 };
+  const nowS = wallS();
+  rig.flight = rig.flight
+    ? retarget(rig.flight, dest.pos, nowS, opts, VIEW_FLIGHT_S)
+    : startFlight(camera.position.toArray() as Vec3, dest.pos, nowS, VIEW_FLIGHT_S, {
+        ...opts,
+        lookFrom: rig.look,
+      });
+  if (controls) controls.enabled = false;
+  setStatus(el, rig.shown.style.key, true);
+  return true;
 }
 
 /** Advance the flight on the wall clock; returns the scene to swap in, if it is time. */
@@ -83,7 +137,8 @@ function advance(
   if (!f) return null;
   const step = stepFlight(f, nowS);
   camera.position.set(...step.pos);
-  camera.lookAt(0, 0, 0);
+  camera.lookAt(...step.look);
+  rig.look = step.look;
   let swap: Shown | null = null;
   if (step.swapNow && rig.pending) {
     swap = rig.shown = rig.pending;
@@ -91,8 +146,10 @@ function advance(
   if (step.done) {
     rig.flight = null;
     rig.pending = null;
-    controls?.target.set(0, 0, 0);
-    if (controls) controls.enabled = true;
+    if (rig.view === null) {
+      controls?.target.set(0, 0, 0);
+      if (controls) controls.enabled = true;
+    }
     setStatus(el, rig.shown.style.key, false);
   }
   return swap;
@@ -111,13 +168,19 @@ function Scene({
   style,
   ballT,
   fielderColor,
+  battingColor,
   reduced,
-  onFielderTap,
+  onView,
+  goRef,
   statusRef,
   visibleRef,
   invalidateRef,
-}: Omit<Ground3DProps, "fieldingXI"> & {
+}: Omit<Ground3DProps, "fieldingXI" | "onFielderTap"> & {
   reduced: boolean;
+  /** Told when the camera heads into a fielder's view (his index) or back up (null). */
+  onView: (i: number | null) => void;
+  /** Lets the parent send the camera to a fielder's view or back up. */
+  goRef: RefObject<((i: number | null) => void) | null>;
   statusRef: RefObject<HTMLDivElement | null>;
   /** false while the canvas is scrolled off screen: no new frames are requested. */
   visibleRef: RefObject<boolean>;
@@ -129,7 +192,17 @@ function Scene({
   const invalidate = useThree((s) => s.invalidate);
   const canvasEl = useThree((s) => s.gl.domElement);
 
-  const rig = useRef<Rig>({ shown: { venue, style }, pending: null, flight: null });
+  const rig = useRef<Rig>({
+    shown: { venue, style },
+    pending: null,
+    flight: null,
+    look: ORIGIN,
+    view: null,
+  });
+  const onViewRef = useRef(onView);
+  useEffect(() => {
+    onViewRef.current = onView;
+  });
   // The scene on screen: the new venue straight away under reduced motion,
   // otherwise only once the camera is halfway through its flight.
   const [flown, setFlown] = useState<Shown>({ venue, style });
@@ -139,8 +212,8 @@ function Scene({
   const group = useMemo(() => buildStadium(sv, ss), [sv, ss]);
   useEffect(() => () => disposeGroup(group), [group]);
   useEffect(() => {
-    paintFielders(group, fielderColor ?? "#ffffff");
-  }, [group, fielderColor]);
+    paintKits(group, fielderColor ?? "#ffffff", battingColor ?? "#1F2A44");
+  }, [group, fielderColor, battingColor]);
   const ball = useMemo(() => group.getObjectByName("ball") ?? null, [group]);
 
   useEffect(() => {
@@ -162,20 +235,39 @@ function Scene({
   useEffect(() => {
     const r = rig.current;
     if (!needsLaunch(r, venue, style)) return;
+    if (r.view !== null) onViewRef.current(null);
     if (reduced) {
       r.shown = { venue, style };
       r.flight = r.pending = null;
-      jumpTo(camera, controls, cameraFor(venue));
+      r.view = null;
+      jumpTo(camera, controls, r, cameraFor(venue), ORIGIN);
       return;
     }
     launch(r, camera, controls, { venue, style }, wallS());
     setStatus(statusRef.current, r.shown.style.key, true);
   }, [venue, style, reduced, camera, controls, statusRef]);
 
+  // Into a fielder's view, or back up to the view from above.
+  const goTo = useCallback(
+    (i: number | null) => {
+      if (aim(rig.current, camera, controls, group, i, reduced, statusRef.current)) {
+        onViewRef.current(i);
+        invalidate();
+      }
+    },
+    [group, reduced, camera, controls, invalidate, statusRef],
+  );
+  useEffect(() => {
+    goRef.current = goTo;
+    return () => {
+      goRef.current = null;
+    };
+  }, [goTo, goRef]);
+
   // Anything that changes what is drawn asks for a frame; otherwise the canvas stays idle.
   useEffect(() => {
     invalidate();
-  }, [invalidate, group, ballT, fielderColor, venue, style, reduced]);
+  }, [invalidate, group, ballT, fielderColor, battingColor, venue, style, reduced]);
 
   useFrame((state, dt) => {
     const swap = advance(rig.current, camera, controls, wallS(), statusRef.current);
@@ -187,14 +279,13 @@ function Scene({
     if (moving && visibleRef.current) state.invalidate();
   });
 
+  // A fielder: see what he sees. Anything else on the ground: back up above it.
   const tap = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > 6) return; // a drag, not a tap
+    e.stopPropagation();
     let o: THREE.Object3D | null = e.object;
     while (o && o.userData.i === undefined) o = o.parent;
-    if (!o) return;
-    e.stopPropagation();
-    onFielderTap?.(o.userData.i as number);
-    invalidate();
+    goTo(o ? (o.userData.i as number) : null);
   };
 
   return (
@@ -236,9 +327,11 @@ export function Ground3D({
   fieldingXI,
   ballT,
   fielderColor,
+  battingColor,
   onFielderTap,
 }: Ground3DProps) {
   const statusRef = useRef<HTMLDivElement>(null);
+  const goRef = useRef<((i: number | null) => void) | null>(null);
   const visibleRef = useRef(true);
   const invalidateRef = useRef<(() => void) | null>(null);
   const [tapped, setTapped] = useState<number | null>(null);
@@ -277,23 +370,35 @@ export function Ground3D({
             shadows="soft"
             camera={{ position: initialCamera, fov: 42, near: 1, far: 4000 }}
             gl={{ antialias: true }}
+            onPointerMissed={() => goRef.current?.(null)}
           >
             <Scene
               venue={venue}
               style={style}
               ballT={ballT}
               fielderColor={fielderColor}
+              battingColor={battingColor}
               reduced={reduced}
-              onFielderTap={(i) => {
+              onView={(i) => {
                 setTapped(i);
-                onFielderTap?.(i);
+                if (i !== null) onFielderTap?.(i);
               }}
+              goRef={goRef}
               statusRef={statusRef}
               visibleRef={visibleRef}
               invalidateRef={invalidateRef}
             />
           </Canvas>
         </div>
+        {tapped !== null && (
+          <button
+            type="button"
+            onClick={() => goRef.current?.(null)}
+            className="absolute top-2 right-2 min-h-[44px] rounded-full bg-[#143524] px-4 text-sm font-bold text-white shadow-md focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Back to overview
+          </button>
+        )}
         <p className="pointer-events-none absolute right-2 bottom-2 rounded bg-black/65 px-2 py-0.5 text-xs font-bold text-white">
           © OpenStreetMap contributors
         </p>

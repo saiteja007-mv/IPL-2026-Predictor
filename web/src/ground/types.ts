@@ -13,4 +13,6 @@ export type GroundSlotContext = {
   fallback: ReactNode;
   /** Fielding team's primary colour, for the fielders' shirts. */
   fieldingColor?: string;
+  /** Batting team's primary colour, for the two batters. */
+  battingColor?: string;
 };

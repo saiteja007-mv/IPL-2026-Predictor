@@ -208,6 +208,7 @@ function MatchScreenLoaded({
   const t2Meta = TEAM_BY_CODE[state.team2];
   const fieldingCode = fieldingTeam(state);
   const fieldingMeta = TEAM_BY_CODE[fieldingCode];
+  const battingMeta = TEAM_BY_CODE[fieldingCode === state.team1 ? state.team2 : state.team1];
   const fieldingXi = state.xi[fieldingCode] ?? [];
 
   // A result belongs to the matchup it was computed for. After a team change the old number
@@ -305,6 +306,7 @@ function MatchScreenLoaded({
               ballT,
               fallback: field2d,
               fieldingColor: fieldingMeta?.primary,
+              battingColor: battingMeta?.primary,
             }) ?? field2d}
 
             <div className="absolute top-3 left-3 z-10">
