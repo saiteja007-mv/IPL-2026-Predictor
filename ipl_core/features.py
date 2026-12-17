@@ -33,8 +33,11 @@ def get_h2h(team1, team2, match_history):
     return t1_wins / len(h2h), t1_wins, t2_wins
 
 
-def get_venue_stats(team, venue, match_history):
-    venue_matches = [m for m in match_history if m["venue"] == venue]
+def get_venue_stats(team, venue, match_history, aliases=None):
+    if aliases is None:
+        venue_matches = [m for m in match_history if m["venue"] == venue]
+    else:
+        venue_matches = [m for m in match_history if m["venue"] in aliases]
 
     team_venue = [m for m in venue_matches if m["team1"] == team or m["team2"] == team]
     team_venue_wr = sum(1 for m in team_venue if m["winner"] == team) / len(team_venue) if team_venue else 0.5

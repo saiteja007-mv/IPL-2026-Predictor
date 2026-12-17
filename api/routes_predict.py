@@ -43,15 +43,17 @@ def _effective_xi(profile: dict, xi: list[str], resolved_xi: list[str], impact: 
 @router.post("/predict", response_model=PredictOut)
 def predict(body: PredictIn, b: Bundle = Depends(get_bundle)):
     _validate(b, body)
-    venue = VENUE_TABLE[body.venue_key].model_venue
+    info = VENUE_TABLE[body.venue_key]
+    venue = info.model_venue
+    aliases = (info.model_venue, *info.history_names)
     args = (b, body.team1, body.team2, venue, body.toss_winner, body.toss_decision, body.team1_xi, body.team2_xi)
-    res = predict_from_names(*args, body.team1_impact, body.team2_impact)
+    res = predict_from_names(*args, body.team1_impact, body.team2_impact, venue_aliases=aliases)
     res_names = res["resolved"]
 
     row, _ = build_feature_row(
         body.team1, body.team2, venue, body.toss_winner, body.toss_decision,
         res_names["team1"], res_names["team2"], b.elo_ratings, b.match_history, b.ipl_stats, b.lifetime_stats,
-        res_names["team1_impact"], res_names["team2_impact"],
+        res_names["team1_impact"], res_names["team2_impact"], aliases,
     )
     per_feature, _bias = contributions(b.model, b.feature_cols, row)
 
@@ -66,7 +68,7 @@ def predict(body: PredictIn, b: Bundle = Depends(get_bundle)):
             if used:  # same request with only this team's impact player removed
                 other = {"team1_impact": body.team1_impact, "team2_impact": body.team2_impact}
                 other[side + "_impact"] = None
-                without = predict_from_names(*args, other["team1_impact"], other["team2_impact"])
+                without = predict_from_names(*args, other["team1_impact"], other["team2_impact"], venue_aliases=aliases)
                 delta = float(res[prob_key]) - float(without[prob_key])
             info = {"player": imp, "replaced": replaced, "used": used, "delta_prob": delta}
         impact[side] = info

@@ -53,11 +53,23 @@ def mi_body(bundle, xi, impact=None):
             "team2_xi": pick_xi(bundle, "CSK", 2), "team1_impact": impact, "team2_impact": None}
 
 
+def aliases_for(venue):
+    info = VENUE_TABLE[KEY_BY_VENUE[venue]]
+    return (info.model_venue, *info.history_names)
+
+
 @pytest.mark.parametrize("i", VALID)
-def test_predict_equals_parity(client, i):
-    r = client.post("/predict", json=to_api_body(CASES[i]))
+def test_predict_uses_venue_history(client, bundle, i):
+    case = CASES[i]
+    r = client.post("/predict", json=to_api_body(case))
     assert r.status_code == 200, r.text
-    assert r.json()["t1_prob"] == EXPECTED["cases"][i]["result"]["t1_prob"]
+    core = predict_from_names(
+        bundle, case["team1"], case["team2"], case["venue"], case["toss_winner"], case["toss_decision"],
+        case["team1_xi"], case["team2_xi"], case["team1_impact"], case["team2_impact"],
+        venue_aliases=aliases_for(case["venue"]))
+    assert r.json()["t1_prob"] == core["t1_prob"]
+    if case["venue"] == "Narendra Modi Stadium":
+        assert r.json()["t1_prob"] != EXPECTED["cases"][i]["result"]["t1_prob"]
 
 
 def test_unknown_player_case_is_rejected(client):
@@ -116,12 +128,12 @@ def test_contributions_sum_to_logit(client, bundle):
     out = client.post("/predict", json=BODY).json()
     res = predict_from_names(bundle, BODY["team1"], BODY["team2"], VENUE_TABLE[BODY["venue_key"]].model_venue,
                              BODY["toss_winner"], BODY["toss_decision"], BODY["team1_xi"], BODY["team2_xi"],
-                             BODY["team1_impact"], BODY["team2_impact"])
+                             BODY["team1_impact"], BODY["team2_impact"], venue_aliases=aliases_for(CASES[0]["venue"]))
     row, _ = build_feature_row(
         BODY["team1"], BODY["team2"], VENUE_TABLE[BODY["venue_key"]].model_venue, BODY["toss_winner"],
         BODY["toss_decision"], res["resolved"]["team1"], res["resolved"]["team2"], bundle.elo_ratings,
         bundle.match_history, bundle.ipl_stats, bundle.lifetime_stats,
-        res["resolved"]["team1_impact"], res["resolved"]["team2_impact"])
+        res["resolved"]["team1_impact"], res["resolved"]["team2_impact"], aliases_for(CASES[0]["venue"]))
     per_feature, bias = contributions(bundle.model, bundle.feature_cols, row)
     assert len(per_feature) == 25
     assert [f["key"] for f in out["factors"]] == [
@@ -154,7 +166,8 @@ def test_impact_reports_replaced_player_and_delta(client, bundle):
                 bundle, case["team1"], case["team2"], case["venue"], case["toss_winner"], case["toss_decision"],
                 case["team1_xi"], case["team2_xi"],
                 None if side == "team1" else case["team1_impact"],
-                None if side == "team2" else case["team2_impact"])
+                None if side == "team2" else case["team2_impact"],
+                venue_aliases=aliases_for(case["venue"]))
             key = "t1_prob" if side == "team1" else "t2_prob"
             assert out[key] - info["delta_prob"] == pytest.approx(float(without[key]), abs=1e-9)
             return

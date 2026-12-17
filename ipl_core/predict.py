@@ -62,7 +62,7 @@ def recommend_impact_player(
 def build_feature_row(
     team1_code, team2_code, venue, toss_winner_code, toss_decision,
     team1_xi, team2_xi, elo_ratings, match_history, ipl_stats, lifetime_stats,
-    team1_impact_player=None, team2_impact_player=None,
+    team1_impact_player=None, team2_impact_player=None, venue_aliases=None,
 ):
     """Assemble the 25-feature row. Returns (row, info); info is predict_match's result minus the probabilities."""
     # Elo
@@ -77,8 +77,8 @@ def build_feature_row(
     h2h_wr, t1_h2h_wins, t2_h2h_wins = get_h2h(team1_code, team2_code, match_history)
 
     # Venue
-    t1_venue_wr, bat_first_pct = get_venue_stats(team1_code, venue, match_history)
-    t2_venue_wr, _ = get_venue_stats(team2_code, venue, match_history)
+    t1_venue_wr, bat_first_pct = get_venue_stats(team1_code, venue, match_history, venue_aliases)
+    t2_venue_wr, _ = get_venue_stats(team2_code, venue, match_history, venue_aliases)
 
     # Toss
     toss_is_t1 = 1 if toss_winner_code == team1_code else 0
@@ -173,20 +173,20 @@ def predict_match(
     team1_code, team2_code, venue, toss_winner_code, toss_decision,
     team1_xi, team2_xi, model, feature_cols, elo_ratings, match_history,
     ipl_stats, lifetime_stats,
-    team1_impact_player=None, team2_impact_player=None,
+    team1_impact_player=None, team2_impact_player=None, venue_aliases=None,
 ):
     """Run prediction and return results dict."""
     features, info = build_feature_row(
         team1_code, team2_code, venue, toss_winner_code, toss_decision,
         team1_xi, team2_xi, elo_ratings, match_history, ipl_stats, lifetime_stats,
-        team1_impact_player, team2_impact_player,
+        team1_impact_player, team2_impact_player, venue_aliases,
     )
     prob = model.predict_proba(features[feature_cols])[0]
     return {"t1_prob": prob[1], "t2_prob": prob[0], **info}
 
 
 def predict_from_names(b, team1, team2, venue, toss_winner, toss_decision,
-                       team1_xi, team2_xi, team1_impact=None, team2_impact=None):
+                       team1_xi, team2_xi, team1_impact=None, team2_impact=None, venue_aliases=None):
     """Port of the Streamlit UI path: resolve every name, collect unknowns, then predict_match.
 
     team1/team2/toss_winner are team codes. Returns the predict_match dict plus
@@ -227,6 +227,7 @@ def predict_from_names(b, team1, team2, venue, toss_winner, toss_decision,
         b.ipl_stats, b.lifetime_stats,
         team1_impact_player=resolved_t1_impact,
         team2_impact_player=resolved_t2_impact,
+        venue_aliases=venue_aliases,
     )
     result["resolved"] = {
         "team1": resolved_t1,
