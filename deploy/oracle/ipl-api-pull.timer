@@ -1,0 +1,10 @@
+[Unit]
+Description=Check GitHub for a new IPL release every 30 minutes
+
+[Timer]
+OnCalendar=*:0/30
+Persistent=true
+Unit=ipl-api-pull.service
+
+[Install]
+WantedBy=timers.target

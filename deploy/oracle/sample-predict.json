@@ -1,0 +1,33 @@
+{
+  "team1": "RCB",
+  "team2": "MI",
+  "venue_key": "wankhede",
+  "toss_winner": "RCB",
+  "toss_decision": "field",
+  "team1_xi": [
+    "Virat Kohli",
+    "Rajat Patidar",
+    "Tim David",
+    "Devdutt Padikkal",
+    "Shahrukh Khan",
+    "Phil Salt",
+    "Jitesh Sharma",
+    "Jordan Cox",
+    "Venkatesh Iyer",
+    "Krunal Pandya",
+    "Tom Curran"
+  ],
+  "team2_xi": [
+    "Rohit Sharma",
+    "Suryakumar Yadav",
+    "Sherfane Rutherford",
+    "Rahul Kumar",
+    "Ryan Rickelton",
+    "Quinton de Kock",
+    "SDNV Prasad",
+    "Tilak Varma",
+    "Naman Dhir",
+    "Will Jacks",
+    "Shardul Thakur"
+  ]
+}

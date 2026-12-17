@@ -1,0 +1,13 @@
+[Unit]
+Description=Pull the latest IPL main release and restart the API if code changed
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=opc
+# uv lives in ~/.local/bin for opc (standalone installer); systemd's default PATH lacks it.
+Environment=PATH=/home/opc/.local/bin:/usr/local/bin:/usr/bin:/bin
+# Run from a stable path, not from inside a release. No NoNewPrivileges here: pull.sh uses sudo.
+ExecStart=/opt/ipl/bin/pull.sh
+TimeoutStartSec=600
