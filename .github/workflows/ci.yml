@@ -37,3 +37,62 @@ jobs:
       - run: npx tsc --noEmit
       - run: npx vitest run
       - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      # Fakes: the specs answer Supabase and /history with page.route.
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install API dependencies
+        run: pip install -r requirements.txt -r api/requirements.txt
+      - name: Start the API
+        env:
+          IPL_DATA_ROOT: tests/fixtures/parity
+          WEB_ORIGINS: http://localhost:3000
+        run: |
+          nohup python -m uvicorn api.main:app --port 8000 > api.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8000/health && exit 0; sleep 2; done
+          cat api.log; exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+      - name: Install Chromium
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: Build and start the web app
+        working-directory: web
+        run: |
+          npm run build
+          nohup npm start > web.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000 > /dev/null && exit 0; sleep 2; done
+          cat web.log; exit 1
+      - name: Playwright
+        working-directory: web
+        run: npx playwright test
+      - name: Lighthouse
+        working-directory: web
+        run: npx lhci autorun
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-reports
+          path: |
+            web/playwright-report
+            web/test-results
+            web/.lighthouseci
+            api.log
+            web/web.log
+          if-no-files-found: ignore

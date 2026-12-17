@@ -42,21 +42,23 @@ export type GetFn = (path: string) => Promise<unknown>;
  */
 export type GroundSlot = (ctx: GroundSlotContext) => ReactNode;
 
+export type MatchData = { squads: SquadsOut; venues: VenueOut[] };
+
 export type MatchScreenProps = {
   groundSlot?: GroundSlot;
   get?: GetFn;
   post?: PostFn<unknown>;
+  /** Squads and venues already fetched on the server: painted at once, no client fetch. */
+  initialData?: MatchData | null;
 };
 
 export function MatchScreen({
   groundSlot,
   get = apiGet,
   post = apiPost,
+  initialData = null,
 }: MatchScreenProps) {
-  const [data, setData] = useState<{
-    squads: SquadsOut;
-    venues: VenueOut[];
-  } | null>(null);
+  const [data, setData] = useState<MatchData | null>(initialData);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -66,6 +68,8 @@ export function MatchScreen({
   }, []);
 
   useEffect(() => {
+    // The server already supplied the data; only a retry (attempt > 0) refetches.
+    if (initialData && attempt === 0) return;
     let cancelled = false;
 
     Promise.all([get("/squads"), get("/venues")])
@@ -87,7 +91,7 @@ export function MatchScreen({
     return () => {
       cancelled = true;
     };
-  }, [get, attempt]);
+  }, [get, attempt, initialData]);
 
   if (loadError) {
     return (

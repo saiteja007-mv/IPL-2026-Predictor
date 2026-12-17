@@ -182,6 +182,22 @@ afterEach(() => {
 });
 
 describe("MatchScreen", () => {
+  it("renders server-supplied data at once and does not refetch it", () => {
+    vi.useFakeTimers();
+    const { squads, venues, predictOut } = makeFixtures();
+    const get = vi.fn(async () => {
+      throw new Error("must not fetch");
+    });
+    const post = vi.fn(async () => predictOut);
+
+    render(<MatchScreen initialData={{ squads, venues }} get={get} post={post} />);
+
+    // No loading state, no GETs: the first render already has the match screen.
+    expect(screen.queryByText("Loading squads…")).toBeNull();
+    expect(screen.getByRole("group", { name: "Venue" })).toBeInTheDocument();
+    expect(get).not.toHaveBeenCalled();
+  });
+
   it("keyboard swap: Enter on XI card then bench card swaps them", async () => {
     vi.useFakeTimers();
     const { squads, venues, predictOut } = makeFixtures();

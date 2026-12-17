@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// Not part of CI. Needs `npm run dev` on BASE_URL and the API on :8000, with
-// NEXT_PUBLIC_SUPABASE_* unset. A guest Save opens the sign-in dialog; focus
-// must stay inside it however often Tab / Shift+Tab are pressed.
-test("sign-in dialog traps focus and returns it to Save", async ({ page }) => {
+// A guest Save opens the sign-in dialog; focus must stay inside it however
+// often Tab / Shift+Tab are pressed. Runs with the rest of the suite.
+test("sign-in dialog traps focus and returns it to Save @readonly", async ({ page }) => {
   await page.goto("/");
   const save = page.getByRole("button", { name: "Save prediction" });
   await expect(save).toBeEnabled({ timeout: 60_000 });
