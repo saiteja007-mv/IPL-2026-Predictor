@@ -114,6 +114,7 @@ export function Deck({
         return;
       }
       setAlertMessage(null);
+      setShakeTarget(null);
       setSelected(null);
       setStatusHint(
         nextImpact
@@ -131,6 +132,7 @@ export function Deck({
     }
 
     setAlertMessage(null);
+    setShakeTarget(null);
     setStatusHint(`Swapped ${selected} out for ${benchName}.`);
     setSelected(null);
   }
@@ -176,7 +178,7 @@ export function Deck({
               <div
                 key={player.name}
                 data-player-tile={player.name}
-                className="flex items-stretch overflow-hidden rounded-lg bg-white shadow-sm"
+                className="flex items-stretch rounded-lg bg-white shadow-sm"
               >
                 <PlayerCard
                   player={player}
@@ -189,7 +191,7 @@ export function Deck({
                   aria-label="View stats"
                   aria-describedby={nameId}
                   onClick={() => setDetailsPlayer(player)}
-                  className="card-focus inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center border-l border-slate-200 bg-slate-50 text-[#0D1B24] hover:bg-slate-200"
+                  className="card-focus focus-visible:relative focus-visible:z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-r-lg border-l border-slate-200 bg-slate-50 text-[#0D1B24] hover:bg-slate-200"
                 >
                   <Info className="size-4" aria-hidden="true" />
                 </button>
@@ -198,7 +200,7 @@ export function Deck({
           })}
 
           {/* 12th slot: Impact player */}
-          <div className="relative flex items-stretch overflow-hidden rounded-lg border-2 border-dashed border-[#FFD166] bg-[#162C3B]">
+          <div className="relative flex items-stretch rounded-lg border-2 border-dashed border-[#FFD166] bg-[#162C3B]">
             <button
               type="button"
               aria-pressed={selected === IMPACT_SLOT}
@@ -210,7 +212,8 @@ export function Deck({
               onClick={handleSelectImpactSlot}
               onKeyDown={handleImpactSlotKeyDown}
               className={[
-                "flex min-h-[76px] flex-1 cursor-pointer flex-col justify-between border-l-[6px] border-l-[#FFD166] px-2.5 py-2 text-left font-[family-name:var(--font-heading)] text-white",
+                "focus-visible:relative focus-visible:z-10 flex min-h-[76px] flex-1 cursor-pointer flex-col justify-between border-l-[6px] border-l-[#FFD166] px-2.5 py-2 text-left font-[family-name:var(--font-heading)] text-white",
+                impactPlayer ? "rounded-l-md" : "rounded-md",
                 selected === IMPACT_SLOT ? "bg-white/15" : "hover:bg-white/10",
               ].join(" ")}
             >
@@ -233,10 +236,11 @@ export function Deck({
                 onClick={() => {
                   onSetImpact(null);
                   setAlertMessage(null);
+                  setShakeTarget(null);
                   setSelected(null);
                   setStatusHint(`Cleared ${teamCode}'s impact player.`);
                 }}
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center border-l border-[#FFD166]/40 text-[#FFD166] hover:bg-white/10"
+                className="focus-visible:relative focus-visible:z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-r-md border-l border-[#FFD166]/40 text-[#FFD166] hover:bg-white/10"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -265,25 +269,31 @@ export function Deck({
         <h3 className="mb-2 font-[family-name:var(--font-heading)] text-sm font-extrabold tracking-wide uppercase text-white/90">
           Bench ({benchPlayers.length})
         </h3>
-        <div className="flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible">
+        <div className="-mx-1.5 flex gap-2 overflow-x-auto p-1.5 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:p-0">
           {benchPlayers.map((player, idx) => {
             const nameId = `${baseId}-bench-${idx}`;
-            const isShaking = shakeTarget?.name === player.name;
+            const shakeMode =
+              shakeTarget?.name === player.name
+                ? shakeTarget.tick % 2 === 1
+                  ? "a"
+                  : "b"
+                : false;
             return (
               <div
-                key={
-                  isShaking
-                    ? `${player.name}-${shakeTarget?.tick}`
-                    : player.name
-                }
+                key={player.name}
                 data-player-tile={player.name}
-                className="flex w-[168px] shrink-0 items-stretch overflow-hidden rounded-lg bg-white shadow-sm sm:w-auto"
+                className="flex w-[168px] shrink-0 items-stretch rounded-lg bg-white shadow-sm sm:w-auto"
               >
                 <PlayerCard
                   player={player}
                   isImpact={impactPlayer === player.name}
                   recommended={recommendedImpact === player.name}
-                  shake={isShaking}
+                  shake={shakeMode}
+                  onShakeEnd={() =>
+                    setShakeTarget((prev) =>
+                      prev?.name === player.name ? null : prev,
+                    )
+                  }
                   nameId={nameId}
                   onSelect={() => handleSelectBench(player.name)}
                 />
@@ -292,7 +302,7 @@ export function Deck({
                   aria-label="View stats"
                   aria-describedby={nameId}
                   onClick={() => setDetailsPlayer(player)}
-                  className="card-focus inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center border-l border-slate-200 bg-slate-50 text-[#0D1B24] hover:bg-slate-200"
+                  className="card-focus focus-visible:relative focus-visible:z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-r-lg border-l border-slate-200 bg-slate-50 text-[#0D1B24] hover:bg-slate-200"
                 >
                   <Info className="size-4" aria-hidden="true" />
                 </button>

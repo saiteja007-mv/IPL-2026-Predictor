@@ -17,7 +17,7 @@ export function VenueStrip({
     <div
       role="group"
       aria-label="Venue"
-      className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]"
+      className="flex gap-2 overflow-x-auto p-1.5 [scrollbar-width:thin]"
     >
       {venues.map((venue) => {
         const selected = venue.key === selectedKey;
@@ -29,9 +29,9 @@ export function VenueStrip({
             title={`${venue.label}, ${venue.city}`}
             onClick={() => onSelect(venue.key)}
             className={[
-              "inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-2 px-4 text-sm font-bold whitespace-nowrap transition-colors",
+              "focus-visible:relative focus-visible:z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-2 px-4 text-sm font-bold whitespace-nowrap transition-colors",
               selected
-                ? "border-white bg-white text-[#143524] shadow-sm"
+                ? "card-focus border-white bg-white text-[#143524] shadow-sm"
                 : "border-white/80 bg-[#143524]/75 text-white hover:bg-[#143524]",
             ].join(" ")}
           >

@@ -90,7 +90,7 @@ export function MatchScreen({
         <button
           type="button"
           onClick={retry}
-          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl bg-[#D3BC8A] px-5 text-sm font-extrabold text-[#111111] hover:bg-[#e1cfa6]"
+          className="card-focus inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl bg-[#D3BC8A] px-5 text-sm font-extrabold text-[#111111] hover:bg-[#e1cfa6]"
         >
           Try again
         </button>

@@ -35,7 +35,8 @@ export type PlayerCardProps = {
   selected?: boolean;
   isImpact?: boolean;
   recommended?: boolean;
-  shake?: boolean;
+  shake?: boolean | "a" | "b";
+  onShakeEnd?: () => void;
   nameId?: string;
   onSelect: () => void;
 };
@@ -46,6 +47,7 @@ export function PlayerCard({
   isImpact = false,
   recommended = false,
   shake = false,
+  onShakeEnd,
   nameId,
   onSelect,
 }: PlayerCardProps) {
@@ -63,20 +65,34 @@ export function PlayerCard({
     }
   }
 
+  const shakeClass =
+    shake === "a"
+      ? "card-shake-a"
+      : shake === "b"
+        ? "card-shake-b"
+        : shake
+          ? "card-shake"
+          : "";
+
   return (
     <button
       type="button"
       onClick={onSelect}
       onKeyDown={handleKeyDown}
+      onAnimationEnd={(e) => {
+        if (shake && e.target === e.currentTarget) {
+          onShakeEnd?.();
+        }
+      }}
       aria-pressed={selected}
       data-role={player.role}
       style={{ borderLeftColor: color }}
       className={[
         "card-focus relative flex min-h-[76px] w-full flex-1 cursor-pointer flex-col justify-between",
         "rounded-l-lg border-l-[6px] bg-white px-2.5 py-2 text-left font-[family-name:var(--font-heading)] text-[#0D1B24]",
-        "transition-transform",
+        "transition-transform focus-visible:relative focus-visible:z-10",
         selected ? "-translate-y-0.5 ring-3 ring-[#FFD166]" : "",
-        shake ? "card-shake" : "",
+        shakeClass,
       ]
         .filter(Boolean)
         .join(" ")}

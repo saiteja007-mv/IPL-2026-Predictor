@@ -179,11 +179,19 @@
   .ball-smooth {
     transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .coin-flip {
-    animation: coin-flip 450ms ease;
+  .coin-flip,
+  .coin-flip-a {
+    animation: coin-flip-a 450ms ease;
   }
-  .card-shake {
-    animation: card-shake 350ms ease;
+  .coin-flip-b {
+    animation: coin-flip-b 450ms ease;
+  }
+  .card-shake,
+  .card-shake-a {
+    animation: card-shake-a 350ms ease;
+  }
+  .card-shake-b {
+    animation: card-shake-b 350ms ease;
   }
 }
 
@@ -198,7 +206,7 @@
   outline-offset: 2px;
 }
 
-@keyframes coin-flip {
+@keyframes coin-flip-a {
   0% {
     transform: rotateY(0deg);
   }
@@ -207,7 +215,29 @@
   }
 }
 
-@keyframes card-shake {
+@keyframes coin-flip-b {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes card-shake-a {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes card-shake-b {
   0%,
   100% {
     transform: translateX(0);

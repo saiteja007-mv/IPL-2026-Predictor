@@ -575,4 +575,198 @@ describe("MatchScreen", () => {
       });
     }
   });
+
+  it("activating the toss coin with the keyboard keeps focus on the coin button when motion is allowed", async () => {
+    vi.useFakeTimers();
+    const { squads, venues, predictOut } = makeFixtures();
+    const get = vi.fn(async (path: string) =>
+      path === "/squads" ? squads : venues,
+    );
+    const post = vi.fn(async (path: string) =>
+      path === "/predict" ? predictOut : { player: null },
+    );
+
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: vi.fn((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+
+    try {
+      render(<MatchScreen get={get} post={post} />);
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      const coin = screen.getByRole("button", {
+        name: /Toss won by MI\. Change toss winner/i,
+      });
+      coin.focus();
+      expect(document.activeElement).toBe(coin);
+
+      fireEvent.keyDown(coin, { key: "Enter" });
+      expect(coin).toHaveAttribute(
+        "aria-label",
+        "Toss won by CSK. Change toss winner",
+      );
+      expect(coin.className).toContain("coin-flip");
+      expect(document.activeElement).toBe(coin);
+
+      // Re-activating before animationEnd replays without losing focus
+      const firstAnimClass = coin.className.match(/coin-flip(?:-[ab])?/)?.[0];
+      fireEvent.click(coin);
+      expect(coin).toHaveAttribute(
+        "aria-label",
+        "Toss won by MI. Change toss winner",
+      );
+      expect(document.activeElement).toBe(coin);
+      const secondAnimClass = coin.className.match(/coin-flip(?:-[ab])?/)?.[0];
+      expect(secondAnimClass).toBeTruthy();
+      expect(secondAnimClass).not.toBe(firstAnimClass);
+
+      // Animation end clears the class while keeping focus
+      fireEvent.animationEnd(coin);
+      fireEvent(coin, new Event("webkitAnimationEnd", { bubbles: true }));
+      expect(coin.className).not.toContain("coin-flip");
+      expect(document.activeElement).toBe(coin);
+    } finally {
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        writable: true,
+        value: originalMatchMedia,
+      });
+    }
+  });
+
+  it("keeps focus on the bench card button after a refused 5th overseas swap and clears shake afterwards", async () => {
+    vi.useFakeTimers();
+    const { squads, venues, predictOut } = makeFixtures();
+    const get = vi.fn(async (path: string) =>
+      path === "/squads" ? squads : venues,
+    );
+    const post = vi.fn(async (path: string) =>
+      path === "/predict" ? predictOut : { player: null },
+    );
+
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: vi.fn((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+
+    try {
+      render(<MatchScreen get={get} post={post} />);
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      const xiSection = screen.getByRole("region", { name: /Playing XI/i });
+      const benchSection = screen.getByRole("region", { name: /Bench/i });
+
+      const xiCard = within(xiSection).getByRole("button", {
+        name: /Rohit Sharma/i,
+      });
+      const topleyBtn = within(benchSection).getByRole("button", {
+        name: /Reece Topley/i,
+      });
+
+      xiCard.focus();
+      fireEvent.keyDown(xiCard, { key: "Enter" });
+
+      topleyBtn.focus();
+      expect(document.activeElement).toBe(topleyBtn);
+      fireEvent.keyDown(topleyBtn, { key: "Enter" });
+
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        tooManyOverseas("MI"),
+      );
+      expect(topleyBtn.className).toContain("card-shake");
+      expect(document.activeElement).toBe(topleyBtn);
+
+      // Animation end clears shakeTarget
+      fireEvent.animationEnd(topleyBtn);
+      fireEvent(topleyBtn, new Event("webkitAnimationEnd", { bubbles: true }));
+      expect(topleyBtn.className).not.toContain("card-shake");
+      expect(document.activeElement).toBe(topleyBtn);
+
+      // Refusal again, then a successful swap clears shakeTarget even without animationEnd
+      fireEvent.keyDown(topleyBtn, { key: "Enter" });
+      expect(topleyBtn.className).toContain("card-shake");
+      expect(document.activeElement).toBe(topleyBtn);
+
+      const karnBtn = within(benchSection).getByRole("button", {
+        name: /Karn Sharma/i,
+      });
+      fireEvent.click(karnBtn);
+      expect(topleyBtn.className).not.toContain("card-shake");
+    } finally {
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        writable: true,
+        value: originalMatchMedia,
+      });
+    }
+  });
+
+  it("no tile, slot, or toggle wrapper around a focusable button has overflow-hidden", async () => {
+    vi.useFakeTimers();
+    const { squads, venues, predictOut } = makeFixtures();
+    const get = vi.fn(async (path: string) =>
+      path === "/squads" ? squads : venues,
+    );
+    const post = vi.fn(async (path: string) =>
+      path === "/predict" ? predictOut : { player: null },
+    );
+
+    render(<MatchScreen get={get} post={post} />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    // Pick an impact player so the Clear impact button is rendered inside the slot too
+    const impactBtn = screen.getByRole("button", {
+      name: /Impact player slot/i,
+    });
+    fireEvent.click(impactBtn);
+    const benchSection = screen.getByRole("region", { name: /Bench/i });
+    fireEvent.click(
+      within(benchSection).getByRole("button", { name: /Karn Sharma/i }),
+    );
+    expect(
+      screen.getByRole("button", { name: /Clear impact player/i }),
+    ).toBeInTheDocument();
+
+    const allButtons = screen.getAllByRole("button");
+    expect(allButtons.length).toBeGreaterThan(0);
+
+    for (const button of allButtons) {
+      const parent = button.parentElement;
+      expect(parent).not.toBeNull();
+      expect(parent?.className ?? "").not.toMatch(/\boverflow-hidden\b/);
+    }
+
+    // Active white Bat button uses the dark dual ring (.card-focus)
+    const batBtn = screen.getByRole("button", { name: "Bat" });
+    expect(batBtn.className).toContain("card-focus");
+  });
 });
