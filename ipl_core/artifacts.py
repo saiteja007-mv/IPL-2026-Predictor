@@ -24,6 +24,26 @@ def model_file_hash(root: Path = DATA_ROOT) -> str:
     return h.hexdigest()
 
 
+# Every Datasets/ file the API reads (load_bundle, names, points_table). A change to any of them
+# must reach the running API through the store's hash reload.
+BUNDLE_DATA_FILES = (
+    "Datasets/ipl_2027_squads.json", "Datasets/player_ipl_stats.csv", "Datasets/player_lifetime_stats.csv",
+    "Datasets/players-data-updated.csv", "Datasets/ipl_2026_name_map.csv", "Datasets/ipl_2027_name_map.csv",
+    "Datasets/matches.csv", "Datasets/ipl_2026_scores.json", SUPPLEMENTAL_PROFILES_PATH,
+)
+
+
+def bundle_file_hash(root: Path = DATA_ROOT) -> str:
+    """Hash of the model files plus every data file the Bundle is built from (mtime and size)."""
+    h = hashlib.md5(model_file_hash(root).encode())
+    for rel in BUNDLE_DATA_FILES:
+        p = Path(root) / rel
+        if p.exists():
+            st = p.stat()
+            h.update(f"{rel}:{st.st_mtime_ns}:{st.st_size}".encode())
+    return h.hexdigest()
+
+
 def load_model(root: Path = DATA_ROOT):
     """Load all saved model artifacts."""
     models_dir = Path(root) / "Models"
@@ -96,5 +116,5 @@ def load_bundle(root: Path = DATA_ROOT) -> Bundle:
         full_to_cricsheet=full_to_cricsheet, players_meta=players_meta,
         player_meta_lookup=player_meta_lookup, all_cricsheet_names=all_cricsheet_names,
         squads=squads, supplemental_names=supplemental_names, results=results,
-        latest_match_date=max(dates), hash=model_file_hash(root),
+        latest_match_date=max(dates), hash=bundle_file_hash(root),
     )

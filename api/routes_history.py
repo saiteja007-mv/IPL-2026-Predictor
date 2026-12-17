@@ -10,7 +10,8 @@ from ipl_core.features import normalize_team
 from ipl_core.venues import VENUE_TABLE
 
 from .deps import get_bundle
-from .schemas import PredictIn
+from .schemas import Code, PredictIn
+from .validation import ApiValidationError, err
 from .supabase import SessionExpired, SupabaseClient, SupabaseUnavailable
 
 router = APIRouter()
@@ -24,7 +25,7 @@ COLUMNS = ["created_at", "team1", "team2", "venue", "toss_winner", "toss_decisio
 class HistoryIn(PredictIn):
     t1_prob: float
     t2_prob: float
-    predicted_winner: str
+    predicted_winner: Code
 
 
 def _token(request: Request) -> str:
@@ -91,7 +92,7 @@ def save_history(body: HistoryIn, request: Request):
     sb, token, user = _auth(request)
     venue = VENUE_TABLE.get(body.venue_key)
     if venue is None:
-        raise HTTPException(422, "unknown_venue")
+        raise ApiValidationError([err("venue_key", f"Unknown venue {body.venue_key}.")])
     row = {
         "user_id": user["id"], "team1": body.team1, "team2": body.team2, "venue": venue.label,
         "toss_winner": body.toss_winner, "toss_decision": body.toss_decision,

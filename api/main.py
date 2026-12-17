@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from ipl_core.artifacts import Bundle
 
+from .bodylimit import BodyLimit
 from .deps import get_bundle
 from .ratelimit import RateLimiter
 from .routes_catalog import router as catalog_router
@@ -38,6 +39,7 @@ def create_app(settings: Settings | None = None, supabase_transport=None) -> Fas
         else None
     )
     register_error_handlers(app)
+    app.add_middleware(BodyLimit)  # inside CORS, so the 413 still carries CORS headers
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.web_origins,

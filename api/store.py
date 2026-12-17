@@ -4,7 +4,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ipl_core.artifacts import Bundle, load_bundle, model_file_hash
+from ipl_core.artifacts import Bundle, bundle_file_hash, load_bundle
 
 log = logging.getLogger(__name__)
 
@@ -18,7 +18,7 @@ class ArtifactStore:
         self._clock = clock
         self._lock = threading.Lock()
         self._bundle = load_bundle(self._root)
-        self._hash = model_file_hash(self._root)
+        self._hash = bundle_file_hash(self._root)
         self.loaded_at = datetime.now(timezone.utc)
         self._last_check = clock()
         self._reloading = False
@@ -45,11 +45,11 @@ class ArtifactStore:
         # The load runs outside the lock so concurrent get() calls keep serving the old bundle.
         # ponytail: old and new bundles are both resident during a load; ceiling is 2x bundle RSS.
         try:
-            before = model_file_hash(self._root)
+            before = bundle_file_hash(self._root)
             if before == self._hash:
                 return
             new = load_bundle(self._root)
-            if model_file_hash(self._root) != before:
+            if bundle_file_hash(self._root) != before:
                 log.warning("artifacts changed during reload; discarding, retrying next interval")
                 return
         except Exception:

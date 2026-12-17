@@ -24,7 +24,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install pandas numpy xgboost scikit-learn requests
+          # Same pinned versions the API loads the pickles with (api/requirements.txt).
+          pip install -r api/requirements.txt requests
 
       - name: Run match update + retrain
         env:

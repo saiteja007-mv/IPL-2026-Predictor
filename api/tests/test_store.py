@@ -113,3 +113,27 @@ def test_get_does_not_block_during_reload(tmp_path, monkeypatch):
     release.set()
     t.join()
     assert s.get() is not first
+
+
+def test_store_reloads_on_data_only_change(tmp_path):
+    root, clock = _copy(tmp_path), Clock()
+    s = ArtifactStore(root, check_interval_s=60, clock=clock)
+    first, h0 = s.get(), s.hash
+    squads = root / "Datasets/ipl_2027_squads.json"
+    squads.write_text(squads.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    bump(squads, 1_000_000_000_000_000_000)
+    clock.advance(61)
+    assert s.get() is not first
+    assert s.hash != h0
+
+
+def test_every_bundle_data_file_changes_the_hash(tmp_path):
+    from ipl_core.artifacts import BUNDLE_DATA_FILES, bundle_file_hash
+
+    root = _copy(tmp_path)
+    for i, rel in enumerate(BUNDLE_DATA_FILES):
+        if not (root / rel).exists():
+            continue
+        before = bundle_file_hash(root)
+        bump(root / rel, 1_000_000_000_000_000_000 + i * 1000)
+        assert bundle_file_hash(root) != before, rel

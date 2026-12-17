@@ -2,12 +2,12 @@ import subprocess
 import sys
 
 from api.tests.conftest import FIX
-from ipl_core.artifacts import model_file_hash
+from ipl_core.artifacts import bundle_file_hash
 
 
 def test_health_reports_fixture_hash(client):
     body = client.get("/health").json()
-    assert body["model_hash"] == model_file_hash(FIX)
+    assert body["model_hash"] == bundle_file_hash(FIX)
     assert body["loaded_at"] and body["latest_match_date"]
     assert "rss_mb" in body
 

@@ -1,6 +1,11 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+# Caps on request fields (the API runs on a small VM). Real names and codes are far shorter.
+Name = Annotated[str, Field(max_length=80)]
+Code = Annotated[str, Field(max_length=40)]
+Xi = Annotated[list[Name], Field(max_length=11)]
 
 
 class VenueOut(BaseModel):
@@ -45,15 +50,15 @@ class SquadsOut(BaseModel):
 
 
 class PredictIn(BaseModel):
-    team1: str
-    team2: str
-    venue_key: str
-    toss_winner: str
+    team1: Code
+    team2: Code
+    venue_key: Code
+    toss_winner: Code
     toss_decision: Literal["bat", "field"]
-    team1_xi: list[str]
-    team2_xi: list[str]
-    team1_impact: str | None = None
-    team2_impact: str | None = None
+    team1_xi: Xi
+    team2_xi: Xi
+    team1_impact: Name | None = None
+    team2_impact: Name | None = None
 
 
 class FactorOut(BaseModel):
@@ -92,8 +97,8 @@ class PredictOut(BaseModel):
 
 
 class RecommendIn(BaseModel):
-    team: str
-    xi: list[str]
+    team: Code
+    xi: Xi
     bats_first: bool
 
 
