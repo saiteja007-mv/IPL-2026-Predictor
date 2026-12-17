@@ -1,0 +1,2204 @@
+{
+ "cases": [
+  {
+   "result": {
+    "t1_prob": 0.11381442099809647,
+    "t2_prob": 0.8861855864524841,
+    "t1_elo": 1632.7227698711542,
+    "t2_elo": 1524.777136202695,
+    "t1_form": 0.8,
+    "t2_form": 0.6,
+    "h2h_t1_wins": 20,
+    "h2h_t2_wins": 13,
+    "t1_venue_wr": 0.3,
+    "t2_venue_wr": 0.3333333333333333,
+    "bat_first_pct": 0.4861111111111111,
+    "t1_home": 0,
+    "t2_home": 0,
+    "t1_bat_sr": 141.79506363636364,
+    "t2_bat_sr": 157.8263727272727,
+    "t1_bowl_econ": 5.200427272727272,
+    "t2_bowl_econ": 3.438345454545455,
+    "t1_exp": 99.72727272727272,
+    "t2_exp": 102.5,
+    "team1_impact": {
+     "impact_player": "K Chouhan",
+     "used": true,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 141.79506363636364,
+      "bowling_econ": 6.1943636363636365,
+      "experience": 102.18181818181819,
+      "avg_runs": 24.0569
+     },
+     "effective": {
+      "batting_sr": 141.79506363636364,
+      "bowling_econ": 5.200427272727272,
+      "experience": 99.72727272727272,
+      "avg_runs": 24.0569
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 141.79506363636364,
+       "bowling_econ": 6.1943636363636365,
+       "experience": 102.18181818181819,
+       "avg_runs": 24.0569
+      },
+      "used": false,
+      "impact_player": "K Chouhan",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 144.2922090909091,
+       "bowling_econ": 5.200427272727272,
+       "experience": 97.27272727272727,
+       "avg_runs": 24.328854545454547
+      },
+      "used": true,
+      "impact_player": "K Chouhan",
+      "replaced_player": "TH David",
+      "score_gain": 11.7083,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": "Auqib Nabi",
+     "used": true,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 138.68036363636364,
+      "bowling_econ": 3.438345454545455,
+      "experience": 102.45454545454545,
+      "avg_runs": 24.255090909090907
+     },
+     "effective": {
+      "batting_sr": 157.8263727272727,
+      "bowling_econ": 3.438345454545455,
+      "experience": 102.5,
+      "avg_runs": 23.846
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 157.8263727272727,
+       "bowling_econ": 4.4803,
+       "experience": 102.54545454545455,
+       "avg_runs": 23.846
+      },
+      "used": true,
+      "impact_player": "Auqib Nabi",
+      "replaced_player": "SU Parakh",
+      "score_gain": 16.56061,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 138.68036363636364,
+       "bowling_econ": 3.438345454545455,
+       "experience": 102.45454545454545,
+       "avg_runs": 24.255090909090907
+      },
+      "used": false,
+      "impact_player": "Auqib Nabi",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "V Kohli",
+     "RM Patidar",
+     "TH David",
+     "D Padikkal",
+     "M Shahrukh Khan",
+     "PD Salt",
+     "JM Sharma",
+     "JM Cox",
+     "VR Iyer",
+     "KH Pandya",
+     "TK Curran"
+    ],
+    "team2_xi": [
+     "T Stubbs",
+     "PI Walter",
+     "Ashutosh Sharma",
+     "DA Miller",
+     "Sameer Rizvi",
+     "PP Shaw",
+     "Ashwin Hebbar",
+     "SU Parakh",
+     "RR Pant",
+     "KL Rahul",
+     "AR Patel"
+    ],
+    "team1_impact": "K Chouhan",
+    "team2_impact": "Auqib Nabi"
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.3396102488040924,
+    "t2_prob": 0.66038978099823,
+    "t1_elo": 1511.1351944180528,
+    "t2_elo": 1446.6361791826557,
+    "t1_form": 0.6,
+    "t2_form": 0.4,
+    "h2h_t1_wins": 16,
+    "h2h_t2_wins": 16,
+    "t1_venue_wr": 0.0,
+    "t2_venue_wr": 1.0,
+    "bat_first_pct": 0.4444444444444444,
+    "t1_home": 0,
+    "t2_home": 0,
+    "t1_bat_sr": 153.66206363636363,
+    "t2_bat_sr": 147.78904545454543,
+    "t1_bowl_econ": 4.460109090909091,
+    "t2_bowl_econ": 5.499654545454545,
+    "t1_exp": 45.40909090909091,
+    "t2_exp": 79.18181818181819,
+    "team1_impact": {
+     "impact_player": "MD Shanaka",
+     "used": true,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 153.66206363636363,
+      "bowling_econ": 6.823745454545454,
+      "experience": 48.81818181818182,
+      "avg_runs": 26.80826363636363
+     },
+     "effective": {
+      "batting_sr": 153.66206363636363,
+      "bowling_econ": 4.460109090909091,
+      "experience": 45.40909090909091,
+      "avg_runs": 26.80826363636363
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 153.66206363636363,
+       "bowling_econ": 6.823745454545454,
+       "experience": 48.81818181818182,
+       "avg_runs": 26.80826363636363
+      },
+      "used": false,
+      "impact_player": "MD Shanaka",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 151.0086090909091,
+       "bowling_econ": 4.460109090909091,
+       "experience": 42.0,
+       "avg_runs": 24.97953636363636
+      },
+      "used": true,
+      "impact_player": "MD Shanaka",
+      "replaced_player": "YBK Jaiswal",
+      "score_gain": 26.341666666666665,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 147.78904545454543,
+      "bowling_econ": 5.499654545454545,
+      "experience": 79.18181818181819,
+      "avg_runs": 25.548718181818185
+     },
+     "effective": {
+      "batting_sr": 147.78904545454543,
+      "bowling_econ": 5.499654545454545,
+      "experience": 79.18181818181819,
+      "avg_runs": 25.548718181818185
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 147.78904545454543,
+       "bowling_econ": 5.499654545454545,
+       "experience": 79.18181818181819,
+       "avg_runs": 25.548718181818185
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 147.78904545454543,
+       "bowling_econ": 5.499654545454545,
+       "experience": 79.18181818181819,
+       "avg_runs": 25.548718181818185
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "YBK Jaiswal",
+     "V Suryavanshi",
+     "SB Dubey",
+     "Aman Rao",
+     "LG Pretorius",
+     "KM Himateja",
+     "Pukhraj Mann",
+     "Dhruv Jurel",
+     "D Ferreira",
+     "R Parag",
+     "RA Jadeja"
+    ],
+    "team2_xi": [
+     "RG Sharma",
+     "SA Yadav",
+     "SE Rutherford",
+     "Rahul Kumar",
+     "RD Rickelton",
+     "Q de Kock",
+     "SDNV Prasad",
+     "Tilak Varma",
+     "Naman Dhir",
+     "WG Jacks",
+     "SN Thakur"
+    ],
+    "team1_impact": "MD Shanaka",
+    "team2_impact": null
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.7433493733406067,
+    "t2_prob": 0.2566506266593933,
+    "t1_elo": 1500.969551268162,
+    "t2_elo": 1459.7610701697188,
+    "t1_form": 0.6,
+    "t2_form": 0.4,
+    "h2h_t1_wins": 11,
+    "h2h_t2_wins": 21,
+    "t1_venue_wr": 0.5454545454545454,
+    "t2_venue_wr": 0.5714285714285714,
+    "bat_first_pct": 0.41935483870967744,
+    "t1_home": 0,
+    "t2_home": 0,
+    "t1_bat_sr": 140.9801181818182,
+    "t2_bat_sr": 141.49553636363638,
+    "t1_bowl_econ": 4.661318181818182,
+    "t2_bowl_econ": 5.972818181818181,
+    "t1_exp": 45.81818181818182,
+    "t2_exp": 66.81818181818181,
+    "team1_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 140.9801181818182,
+      "bowling_econ": 4.661318181818182,
+      "experience": 45.81818181818182,
+      "avg_runs": 19.119481818181818
+     },
+     "effective": {
+      "batting_sr": 140.9801181818182,
+      "bowling_econ": 4.661318181818182,
+      "experience": 45.81818181818182,
+      "avg_runs": 19.119481818181818
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 140.9801181818182,
+       "bowling_econ": 4.661318181818182,
+       "experience": 45.81818181818182,
+       "avg_runs": 19.119481818181818
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 140.9801181818182,
+       "bowling_econ": 4.661318181818182,
+       "experience": 45.81818181818182,
+       "avg_runs": 19.119481818181818
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": "RS Ghosh",
+     "used": false,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 141.49553636363638,
+      "bowling_econ": 5.972818181818181,
+      "experience": 66.81818181818181,
+      "avg_runs": 25.39942727272727
+     },
+     "effective": {
+      "batting_sr": 141.49553636363638,
+      "bowling_econ": 5.972818181818181,
+      "experience": 66.81818181818181,
+      "avg_runs": 25.39942727272727
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 141.49553636363638,
+       "bowling_econ": 5.972818181818181,
+       "experience": 66.81818181818181,
+       "avg_runs": 25.39942727272727
+      },
+      "used": false,
+      "impact_player": "RS Ghosh",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 141.49553636363638,
+       "bowling_econ": 5.972818181818181,
+       "experience": 66.81818181818181,
+       "avg_runs": 25.39942727272727
+      },
+      "used": false,
+      "impact_player": "RS Ghosh",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "RK Singh",
+     "R Powell",
+     "MK Pandey",
+     "A Raghuvanshi",
+     "FH Allen",
+     "TL Seifert",
+     "RA Tripathi",
+     "BA Stokes",
+     "Ramandeep Singh",
+     "AS Roy",
+     "Sarthak Ranjan"
+    ],
+    "team2_xi": [
+     "RD Gaikwad",
+     "D Brevis",
+     "SN Khan",
+     "A Mhatre",
+     "N Rana",
+     "SV Samson",
+     "Urvil Patel",
+     "Kartik Sharma",
+     "Daksh Kamra",
+     "S Dube",
+     "J Edwards"
+    ],
+    "team1_impact": null,
+    "team2_impact": "RS Ghosh"
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.5015965104103088,
+    "t2_prob": 0.49840348958969116,
+    "t1_elo": 1524.777136202695,
+    "t2_elo": 1430.0955265790221,
+    "t1_form": 0.6,
+    "t2_form": 0.4,
+    "h2h_t1_wins": 5,
+    "h2h_t2_wins": 3,
+    "t1_venue_wr": 0.2222222222222222,
+    "t2_venue_wr": 0.5,
+    "bat_first_pct": 0.38961038961038963,
+    "t1_home": 0,
+    "t2_home": 0,
+    "t1_bat_sr": 138.68036363636364,
+    "t2_bat_sr": 150.66209090909092,
+    "t1_bowl_econ": 3.438345454545455,
+    "t2_bowl_econ": 4.682745454545454,
+    "t1_exp": 102.45454545454545,
+    "t2_exp": 42.18181818181818,
+    "team1_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 138.68036363636364,
+      "bowling_econ": 3.438345454545455,
+      "experience": 102.45454545454545,
+      "avg_runs": 24.255090909090907
+     },
+     "effective": {
+      "batting_sr": 138.68036363636364,
+      "bowling_econ": 3.438345454545455,
+      "experience": 102.45454545454545,
+      "avg_runs": 24.255090909090907
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 138.68036363636364,
+       "bowling_econ": 3.438345454545455,
+       "experience": 102.45454545454545,
+       "avg_runs": 24.255090909090907
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 138.68036363636364,
+       "bowling_econ": 3.438345454545455,
+       "experience": 102.45454545454545,
+       "avg_runs": 24.255090909090907
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 150.66209090909092,
+      "bowling_econ": 4.682745454545454,
+      "experience": 42.18181818181818,
+      "avg_runs": 21.85612727272727
+     },
+     "effective": {
+      "batting_sr": 150.66209090909092,
+      "bowling_econ": 4.682745454545454,
+      "experience": 42.18181818181818,
+      "avg_runs": 21.85612727272727
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 150.66209090909092,
+       "bowling_econ": 4.682745454545454,
+       "experience": 42.18181818181818,
+       "avg_runs": 21.85612727272727
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 150.66209090909092,
+       "bowling_econ": 4.682745454545454,
+       "experience": 42.18181818181818,
+       "avg_runs": 21.85612727272727
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "T Stubbs",
+     "PI Walter",
+     "Ashutosh Sharma",
+     "DA Miller",
+     "Sameer Rizvi",
+     "PP Shaw",
+     "Ashwin Hebbar",
+     "SU Parakh",
+     "RR Pant",
+     "KL Rahul",
+     "AR Patel"
+    ],
+    "team2_xi": [
+     "AK Markram",
+     "UP Saharan",
+     "Akshat Raghuwanshi",
+     "N Pooran",
+     "Siddharth Joon",
+     "JP Inglis",
+     "MD Choudhary",
+     "Abdul Samad",
+     "SM Curran",
+     "A Badoni",
+     "Shahbaz Ahmed"
+    ],
+    "team1_impact": null,
+    "team2_impact": null
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.4548793137073517,
+    "t2_prob": 0.5451207160949707,
+    "t1_elo": 1446.6361791826557,
+    "t2_elo": 1514.0971929801658,
+    "t1_form": 0.4,
+    "t2_form": 0.2,
+    "h2h_t1_wins": 18,
+    "h2h_t2_wins": 17,
+    "t1_venue_wr": 0.5,
+    "t2_venue_wr": 0.5,
+    "bat_first_pct": 0.5384615384615384,
+    "t1_home": 0,
+    "t2_home": 0,
+    "t1_bat_sr": 147.78904545454543,
+    "t2_bat_sr": 116.35043636363635,
+    "t1_bowl_econ": 5.499654545454545,
+    "t2_bowl_econ": 5.624336363636364,
+    "t1_exp": 79.18181818181819,
+    "t2_exp": 52.45454545454545,
+    "team1_impact": {
+     "impact_player": "RA Bawa",
+     "used": false,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 147.78904545454543,
+      "bowling_econ": 5.499654545454545,
+      "experience": 79.18181818181819,
+      "avg_runs": 25.548718181818185
+     },
+     "effective": {
+      "batting_sr": 147.78904545454543,
+      "bowling_econ": 5.499654545454545,
+      "experience": 79.18181818181819,
+      "avg_runs": 25.548718181818185
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 147.78904545454543,
+       "bowling_econ": 5.499654545454545,
+       "experience": 79.18181818181819,
+       "avg_runs": 25.548718181818185
+      },
+      "used": false,
+      "impact_player": "RA Bawa",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 147.78904545454543,
+       "bowling_econ": 5.499654545454545,
+       "experience": 79.18181818181819,
+       "avg_runs": 25.548718181818185
+      },
+      "used": false,
+      "impact_player": "RA Bawa",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": "C Connolly",
+     "used": false,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 116.35043636363635,
+      "bowling_econ": 5.624336363636364,
+      "experience": 52.45454545454545,
+      "avg_runs": 18.5121
+     },
+     "effective": {
+      "batting_sr": 116.35043636363635,
+      "bowling_econ": 5.624336363636364,
+      "experience": 52.45454545454545,
+      "avg_runs": 18.5121
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 116.35043636363635,
+       "bowling_econ": 5.624336363636364,
+       "experience": 52.45454545454545,
+       "avg_runs": 18.5121
+      },
+      "used": false,
+      "impact_player": "C Connolly",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 116.35043636363635,
+       "bowling_econ": 5.624336363636364,
+       "experience": 52.45454545454545,
+       "avg_runs": 18.5121
+      },
+      "used": false,
+      "impact_player": "C Connolly",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "RG Sharma",
+     "SA Yadav",
+     "SE Rutherford",
+     "Rahul Kumar",
+     "RD Rickelton",
+     "Q de Kock",
+     "SDNV Prasad",
+     "Tilak Varma",
+     "Naman Dhir",
+     "WG Jacks",
+     "SN Thakur"
+    ],
+    "team2_xi": [
+     "SS Iyer",
+     "Priyansh Arya",
+     "Musheer Khan",
+     "Harnoor Singh",
+     "P Simran Singh",
+     "Vishnu Vinod",
+     "T Dahiya",
+     "HH Pandya",
+     "MP Stoinis",
+     "Shashank Singh",
+     "BJ Dwarshuis"
+    ],
+    "team1_impact": "RA Bawa",
+    "team2_impact": "C Connolly"
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.6080268025398254,
+    "t2_prob": 0.39197319746017456,
+    "t1_elo": 1459.7610701697188,
+    "t2_elo": 1554.3848491010392,
+    "t1_form": 0.4,
+    "t2_form": 0.6,
+    "h2h_t1_wins": 21,
+    "h2h_t2_wins": 13,
+    "t1_venue_wr": 0.3333333333333333,
+    "t2_venue_wr": 0.7142857142857143,
+    "bat_first_pct": 0.5333333333333333,
+    "t1_home": 0,
+    "t2_home": 1,
+    "t1_bat_sr": 141.49553636363638,
+    "t2_bat_sr": 151.59612727272727,
+    "t1_bowl_econ": 5.972818181818181,
+    "t2_bowl_econ": 3.9721272727272723,
+    "t1_exp": 66.81818181818181,
+    "t2_exp": 43.27272727272727,
+    "team1_impact": {
+     "impact_player": "RS Ghosh",
+     "used": false,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 141.49553636363638,
+      "bowling_econ": 5.972818181818181,
+      "experience": 66.81818181818181,
+      "avg_runs": 25.39942727272727
+     },
+     "effective": {
+      "batting_sr": 141.49553636363638,
+      "bowling_econ": 5.972818181818181,
+      "experience": 66.81818181818181,
+      "avg_runs": 25.39942727272727
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 141.49553636363638,
+       "bowling_econ": 5.972818181818181,
+       "experience": 66.81818181818181,
+       "avg_runs": 25.39942727272727
+      },
+      "used": false,
+      "impact_player": "RS Ghosh",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 141.49553636363638,
+       "bowling_econ": 5.972818181818181,
+       "experience": 66.81818181818181,
+       "avg_runs": 25.39942727272727
+      },
+      "used": false,
+      "impact_player": "RS Ghosh",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 151.59612727272727,
+      "bowling_econ": 3.9721272727272723,
+      "experience": 43.27272727272727,
+      "avg_runs": 19.358845454545456
+     },
+     "effective": {
+      "batting_sr": 151.59612727272727,
+      "bowling_econ": 3.9721272727272723,
+      "experience": 43.27272727272727,
+      "avg_runs": 19.358845454545456
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 151.59612727272727,
+       "bowling_econ": 3.9721272727272723,
+       "experience": 43.27272727272727,
+       "avg_runs": 19.358845454545456
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 151.59612727272727,
+       "bowling_econ": 3.9721272727272723,
+       "experience": 43.27272727272727,
+       "avg_runs": 19.358845454545456
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "RD Gaikwad",
+     "D Brevis",
+     "SN Khan",
+     "A Mhatre",
+     "N Rana",
+     "SV Samson",
+     "Urvil Patel",
+     "Kartik Sharma",
+     "Daksh Kamra",
+     "S Dube",
+     "J Edwards"
+    ],
+    "team2_xi": [
+     "Abhishek Sharma",
+     "Aniket Verma",
+     "R Smaran",
+     "SO Hetmyer",
+     "H Klaasen",
+     "Ishan Kishan",
+     "Abishek Porel",
+     "S Arora",
+     "Ravi Singh",
+     "SD Hope",
+     "Nithish Kumar Reddy"
+    ],
+    "team1_impact": "RS Ghosh",
+    "team2_impact": null
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.7881339192390442,
+    "t2_prob": 0.2118660807609558,
+    "t1_elo": 1430.0955265790221,
+    "t2_elo": 1573.3921533861565,
+    "t1_form": 0.4,
+    "t2_form": 0.4,
+    "h2h_t1_wins": 3,
+    "h2h_t2_wins": 5,
+    "t1_venue_wr": 0.5,
+    "t2_venue_wr": 0.5,
+    "bat_first_pct": 0.3191489361702128,
+    "t1_home": 0,
+    "t2_home": 0,
+    "t1_bat_sr": 150.66209090909092,
+    "t2_bat_sr": 124.71745454545453,
+    "t1_bowl_econ": 4.682745454545454,
+    "t2_bowl_econ": 2.3181545454545454,
+    "t1_exp": 42.18181818181818,
+    "t2_exp": 50.0,
+    "team1_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 150.66209090909092,
+      "bowling_econ": 4.682745454545454,
+      "experience": 42.18181818181818,
+      "avg_runs": 21.85612727272727
+     },
+     "effective": {
+      "batting_sr": 150.66209090909092,
+      "bowling_econ": 4.682745454545454,
+      "experience": 42.18181818181818,
+      "avg_runs": 21.85612727272727
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 150.66209090909092,
+       "bowling_econ": 4.682745454545454,
+       "experience": 42.18181818181818,
+       "avg_runs": 21.85612727272727
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 150.66209090909092,
+       "bowling_econ": 4.682745454545454,
+       "experience": 42.18181818181818,
+       "avg_runs": 21.85612727272727
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": "MJ Suthar",
+     "used": false,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 124.71745454545453,
+      "bowling_econ": 2.3181545454545454,
+      "experience": 50.0,
+      "avg_runs": 19.821099999999998
+     },
+     "effective": {
+      "batting_sr": 124.71745454545453,
+      "bowling_econ": 2.3181545454545454,
+      "experience": 50.0,
+      "avg_runs": 19.821099999999998
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 124.71745454545453,
+       "bowling_econ": 2.3181545454545454,
+       "experience": 50.0,
+       "avg_runs": 19.821099999999998
+      },
+      "used": false,
+      "impact_player": "MJ Suthar",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 124.71745454545453,
+       "bowling_econ": 2.3181545454545454,
+       "experience": 50.0,
+       "avg_runs": 19.821099999999998
+      },
+      "used": false,
+      "impact_player": "MJ Suthar",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "AK Markram",
+     "UP Saharan",
+     "Akshat Raghuwanshi",
+     "N Pooran",
+     "Siddharth Joon",
+     "JP Inglis",
+     "MD Choudhary",
+     "Abdul Samad",
+     "SM Curran",
+     "A Badoni",
+     "Shahbaz Ahmed"
+    ],
+    "team2_xi": [
+     "YV Rathod",
+     "Shubman Gill",
+     "B Sai Sudharsan",
+     "Anuj Rawat",
+     "T Banton",
+     "JC Buttler",
+     "Kumar Kushagra",
+     "JO Holder",
+     "HV Patel",
+     "GD Phillips",
+     "N Sindhu"
+    ],
+    "team1_impact": null,
+    "team2_impact": "MJ Suthar"
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.2228451520204544,
+    "t2_prob": 0.7771548628807068,
+    "t1_elo": 1514.0971929801658,
+    "t2_elo": 1632.7227698711542,
+    "t1_form": 0.2,
+    "t2_form": 0.8,
+    "h2h_t1_wins": 18,
+    "h2h_t2_wins": 20,
+    "t1_venue_wr": 0.5,
+    "t2_venue_wr": 0.5,
+    "bat_first_pct": 0.5,
+    "t1_home": 1,
+    "t2_home": 0,
+    "t1_bat_sr": 116.35043636363635,
+    "t2_bat_sr": 141.79506363636364,
+    "t1_bowl_econ": 5.624336363636364,
+    "t2_bowl_econ": 6.1943636363636365,
+    "t1_exp": 52.45454545454545,
+    "t2_exp": 102.18181818181819,
+    "team1_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 116.35043636363635,
+      "bowling_econ": 5.624336363636364,
+      "experience": 52.45454545454545,
+      "avg_runs": 18.5121
+     },
+     "effective": {
+      "batting_sr": 116.35043636363635,
+      "bowling_econ": 5.624336363636364,
+      "experience": 52.45454545454545,
+      "avg_runs": 18.5121
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 116.35043636363635,
+       "bowling_econ": 5.624336363636364,
+       "experience": 52.45454545454545,
+       "avg_runs": 18.5121
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 116.35043636363635,
+       "bowling_econ": 5.624336363636364,
+       "experience": 52.45454545454545,
+       "avg_runs": 18.5121
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 141.79506363636364,
+      "bowling_econ": 6.1943636363636365,
+      "experience": 102.18181818181819,
+      "avg_runs": 24.0569
+     },
+     "effective": {
+      "batting_sr": 141.79506363636364,
+      "bowling_econ": 6.1943636363636365,
+      "experience": 102.18181818181819,
+      "avg_runs": 24.0569
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 141.79506363636364,
+       "bowling_econ": 6.1943636363636365,
+       "experience": 102.18181818181819,
+       "avg_runs": 24.0569
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 141.79506363636364,
+       "bowling_econ": 6.1943636363636365,
+       "experience": 102.18181818181819,
+       "avg_runs": 24.0569
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "SS Iyer",
+     "Priyansh Arya",
+     "Musheer Khan",
+     "Harnoor Singh",
+     "P Simran Singh",
+     "Vishnu Vinod",
+     "T Dahiya",
+     "HH Pandya",
+     "MP Stoinis",
+     "Shashank Singh",
+     "BJ Dwarshuis"
+    ],
+    "team2_xi": [
+     "V Kohli",
+     "RM Patidar",
+     "TH David",
+     "D Padikkal",
+     "M Shahrukh Khan",
+     "PD Salt",
+     "JM Sharma",
+     "JM Cox",
+     "VR Iyer",
+     "KH Pandya",
+     "TK Curran"
+    ],
+    "team1_impact": null,
+    "team2_impact": null
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.5622849464416504,
+    "t2_prob": 0.4377150535583496,
+    "t1_elo": 1554.3848491010392,
+    "t2_elo": 1511.1351944180528,
+    "t1_form": 0.6,
+    "t2_form": 0.6,
+    "h2h_t1_wins": 16,
+    "h2h_t2_wins": 17,
+    "t1_venue_wr": 0.5,
+    "t2_venue_wr": 0.5,
+    "bat_first_pct": 0.5,
+    "t1_home": 0,
+    "t2_home": 0,
+    "t1_bat_sr": 151.59612727272727,
+    "t2_bat_sr": 156.9448909090909,
+    "t1_bowl_econ": 2.2320727272727274,
+    "t2_bowl_econ": 6.823745454545454,
+    "t1_exp": 46.36363636363636,
+    "t2_exp": 49.09090909090909,
+    "team1_impact": {
+     "impact_player": "BA Carse",
+     "used": true,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 151.59612727272727,
+      "bowling_econ": 3.9721272727272723,
+      "experience": 43.27272727272727,
+      "avg_runs": 19.358845454545456
+     },
+     "effective": {
+      "batting_sr": 151.59612727272727,
+      "bowling_econ": 2.2320727272727274,
+      "experience": 46.36363636363636,
+      "avg_runs": 19.358845454545456
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 151.59612727272727,
+       "bowling_econ": 3.9721272727272723,
+       "experience": 43.27272727272727,
+       "avg_runs": 19.358845454545456
+      },
+      "used": false,
+      "impact_player": "BA Carse",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 145.06586363636362,
+       "bowling_econ": 2.2320727272727274,
+       "experience": 49.45454545454545,
+       "avg_runs": 18.758318181818183
+      },
+      "used": true,
+      "impact_player": "BA Carse",
+      "replaced_player": "Ishan Kishan",
+      "score_gain": 20.357266666666668,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": "MD Shanaka",
+     "used": true,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 153.66206363636363,
+      "bowling_econ": 6.823745454545454,
+      "experience": 48.81818181818182,
+      "avg_runs": 26.80826363636363
+     },
+     "effective": {
+      "batting_sr": 156.9448909090909,
+      "bowling_econ": 6.823745454545454,
+      "experience": 49.09090909090909,
+      "avg_runs": 27.501445454545447
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 156.9448909090909,
+       "bowling_econ": 7.7328363636363635,
+       "experience": 49.36363636363637,
+       "avg_runs": 27.501445454545447
+      },
+      "used": true,
+      "impact_player": "MD Shanaka",
+      "replaced_player": "LG Pretorius",
+      "score_gain": 11.23611,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 153.66206363636363,
+       "bowling_econ": 6.823745454545454,
+       "experience": 48.81818181818182,
+       "avg_runs": 26.80826363636363
+      },
+      "used": false,
+      "impact_player": "MD Shanaka",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "Abhishek Sharma",
+     "Aniket Verma",
+     "R Smaran",
+     "SO Hetmyer",
+     "H Klaasen",
+     "Ishan Kishan",
+     "Abishek Porel",
+     "S Arora",
+     "Ravi Singh",
+     "SD Hope",
+     "Nithish Kumar Reddy"
+    ],
+    "team2_xi": [
+     "YBK Jaiswal",
+     "V Suryavanshi",
+     "SB Dubey",
+     "Aman Rao",
+     "LG Pretorius",
+     "KM Himateja",
+     "Pukhraj Mann",
+     "Dhruv Jurel",
+     "D Ferreira",
+     "R Parag",
+     "RA Jadeja"
+    ],
+    "team1_impact": "BA Carse",
+    "team2_impact": "MD Shanaka"
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.5598011016845703,
+    "t2_prob": 0.4401988983154297,
+    "t1_elo": 1573.3921533861565,
+    "t2_elo": 1500.969551268162,
+    "t1_form": 0.4,
+    "t2_form": 0.6,
+    "h2h_t1_wins": 4,
+    "h2h_t2_wins": 2,
+    "t1_venue_wr": 0.5,
+    "t2_venue_wr": 0.5,
+    "bat_first_pct": 0.5,
+    "t1_home": 1,
+    "t2_home": 0,
+    "t1_bat_sr": 124.71745454545453,
+    "t2_bat_sr": 140.9801181818182,
+    "t1_bowl_econ": 2.3181545454545454,
+    "t2_bowl_econ": 4.661318181818182,
+    "t1_exp": 50.0,
+    "t2_exp": 45.81818181818182,
+    "team1_impact": {
+     "impact_player": "MJ Suthar",
+     "used": false,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 124.71745454545453,
+      "bowling_econ": 2.3181545454545454,
+      "experience": 50.0,
+      "avg_runs": 19.821099999999998
+     },
+     "effective": {
+      "batting_sr": 124.71745454545453,
+      "bowling_econ": 2.3181545454545454,
+      "experience": 50.0,
+      "avg_runs": 19.821099999999998
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 124.71745454545453,
+       "bowling_econ": 2.3181545454545454,
+       "experience": 50.0,
+       "avg_runs": 19.821099999999998
+      },
+      "used": false,
+      "impact_player": "MJ Suthar",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 124.71745454545453,
+       "bowling_econ": 2.3181545454545454,
+       "experience": 50.0,
+       "avg_runs": 19.821099999999998
+      },
+      "used": false,
+      "impact_player": "MJ Suthar",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 140.9801181818182,
+      "bowling_econ": 4.661318181818182,
+      "experience": 45.81818181818182,
+      "avg_runs": 19.119481818181818
+     },
+     "effective": {
+      "batting_sr": 140.9801181818182,
+      "bowling_econ": 4.661318181818182,
+      "experience": 45.81818181818182,
+      "avg_runs": 19.119481818181818
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 140.9801181818182,
+       "bowling_econ": 4.661318181818182,
+       "experience": 45.81818181818182,
+       "avg_runs": 19.119481818181818
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 140.9801181818182,
+       "bowling_econ": 4.661318181818182,
+       "experience": 45.81818181818182,
+       "avg_runs": 19.119481818181818
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "YV Rathod",
+     "Shubman Gill",
+     "B Sai Sudharsan",
+     "Anuj Rawat",
+     "T Banton",
+     "JC Buttler",
+     "Kumar Kushagra",
+     "JO Holder",
+     "HV Patel",
+     "GD Phillips",
+     "N Sindhu"
+    ],
+    "team2_xi": [
+     "RK Singh",
+     "R Powell",
+     "MK Pandey",
+     "A Raghuvanshi",
+     "FH Allen",
+     "TL Seifert",
+     "RA Tripathi",
+     "BA Stokes",
+     "Ramandeep Singh",
+     "AS Roy",
+     "Sarthak Ranjan"
+    ],
+    "team1_impact": "MJ Suthar",
+    "team2_impact": null
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.27115097641944885,
+    "t2_prob": 0.7288490533828735,
+    "t1_elo": 1632.7227698711542,
+    "t2_elo": 1524.777136202695,
+    "t1_form": 0.8,
+    "t2_form": 0.6,
+    "h2h_t1_wins": 20,
+    "h2h_t2_wins": 13,
+    "t1_venue_wr": 0.5,
+    "t2_venue_wr": 0.5,
+    "bat_first_pct": 0.5,
+    "t1_home": 1,
+    "t2_home": 0,
+    "t1_bat_sr": 141.79506363636364,
+    "t2_bat_sr": 138.68036363636364,
+    "t1_bowl_econ": 6.1943636363636365,
+    "t2_bowl_econ": 4.4803,
+    "t1_exp": 102.18181818181819,
+    "t2_exp": 101.5,
+    "team1_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 141.79506363636364,
+      "bowling_econ": 6.1943636363636365,
+      "experience": 102.18181818181819,
+      "avg_runs": 24.0569
+     },
+     "effective": {
+      "batting_sr": 141.79506363636364,
+      "bowling_econ": 6.1943636363636365,
+      "experience": 102.18181818181819,
+      "avg_runs": 24.0569
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 141.79506363636364,
+       "bowling_econ": 6.1943636363636365,
+       "experience": 102.18181818181819,
+       "avg_runs": 24.0569
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 141.79506363636364,
+       "bowling_econ": 6.1943636363636365,
+       "experience": 102.18181818181819,
+       "avg_runs": 24.0569
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": "Auqib Nabi",
+     "used": true,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 138.68036363636364,
+      "bowling_econ": 3.438345454545455,
+      "experience": 102.45454545454545,
+      "avg_runs": 24.255090909090907
+     },
+     "effective": {
+      "batting_sr": 138.68036363636364,
+      "bowling_econ": 4.4803,
+      "experience": 101.5,
+      "avg_runs": 24.255090909090907
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 138.68036363636364,
+       "bowling_econ": 3.438345454545455,
+       "experience": 102.45454545454545,
+       "avg_runs": 24.255090909090907
+      },
+      "used": false,
+      "impact_player": "Auqib Nabi",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 155.14742727272727,
+       "bowling_econ": 4.4803,
+       "experience": 100.54545454545455,
+       "avg_runs": 22.91942727272727
+      },
+      "used": true,
+      "impact_player": "Auqib Nabi",
+      "replaced_player": "Ashutosh Sharma",
+      "score_gain": 4.813500000000001,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "V Kohli",
+     "RM Patidar",
+     "TH David",
+     "D Padikkal",
+     "M Shahrukh Khan",
+     "PD Salt",
+     "JM Sharma",
+     "JM Cox",
+     "VR Iyer",
+     "KH Pandya",
+     "TK Curran"
+    ],
+    "team2_xi": [
+     "T Stubbs",
+     "PI Walter",
+     "Ashutosh Sharma",
+     "DA Miller",
+     "Sameer Rizvi",
+     "PP Shaw",
+     "Ashwin Hebbar",
+     "SU Parakh",
+     "RR Pant",
+     "KL Rahul",
+     "AR Patel"
+    ],
+    "team1_impact": null,
+    "team2_impact": "Auqib Nabi"
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.26578715443611145,
+    "t2_prob": 0.7342128753662109,
+    "t1_elo": 1511.1351944180528,
+    "t2_elo": 1446.6361791826557,
+    "t1_form": 0.6,
+    "t2_form": 0.4,
+    "h2h_t1_wins": 16,
+    "h2h_t2_wins": 16,
+    "t1_venue_wr": 0.5,
+    "t2_venue_wr": 0.5,
+    "bat_first_pct": 0.5,
+    "t1_home": 0,
+    "t2_home": 0,
+    "t1_bat_sr": 153.66206363636363,
+    "t2_bat_sr": 147.78904545454543,
+    "t1_bowl_econ": 6.823745454545454,
+    "t2_bowl_econ": 5.499654545454545,
+    "t1_exp": 48.81818181818182,
+    "t2_exp": 79.18181818181819,
+    "team1_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 153.66206363636363,
+      "bowling_econ": 6.823745454545454,
+      "experience": 48.81818181818182,
+      "avg_runs": 26.80826363636363
+     },
+     "effective": {
+      "batting_sr": 153.66206363636363,
+      "bowling_econ": 6.823745454545454,
+      "experience": 48.81818181818182,
+      "avg_runs": 26.80826363636363
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 153.66206363636363,
+       "bowling_econ": 6.823745454545454,
+       "experience": 48.81818181818182,
+       "avg_runs": 26.80826363636363
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 153.66206363636363,
+       "bowling_econ": 6.823745454545454,
+       "experience": 48.81818181818182,
+       "avg_runs": 26.80826363636363
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 147.78904545454543,
+      "bowling_econ": 5.499654545454545,
+      "experience": 79.18181818181819,
+      "avg_runs": 25.548718181818185
+     },
+     "effective": {
+      "batting_sr": 147.78904545454543,
+      "bowling_econ": 5.499654545454545,
+      "experience": 79.18181818181819,
+      "avg_runs": 25.548718181818185
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 147.78904545454543,
+       "bowling_econ": 5.499654545454545,
+       "experience": 79.18181818181819,
+       "avg_runs": 25.548718181818185
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 147.78904545454543,
+       "bowling_econ": 5.499654545454545,
+       "experience": 79.18181818181819,
+       "avg_runs": 25.548718181818185
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "YBK Jaiswal",
+     "V Suryavanshi",
+     "SB Dubey",
+     "Aman Rao",
+     "LG Pretorius",
+     "KM Himateja",
+     "Pukhraj Mann",
+     "Dhruv Jurel",
+     "D Ferreira",
+     "R Parag",
+     "RA Jadeja"
+    ],
+    "team2_xi": [
+     "RG Sharma",
+     "SA Yadav",
+     "SE Rutherford",
+     "Rahul Kumar",
+     "RD Rickelton",
+     "Q de Kock",
+     "SDNV Prasad",
+     "Tilak Varma",
+     "Naman Dhir",
+     "WG Jacks",
+     "SN Thakur"
+    ],
+    "team1_impact": null,
+    "team2_impact": null
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.5379005074501038,
+    "t2_prob": 0.46209949254989624,
+    "t1_elo": 1500.969551268162,
+    "t2_elo": 1459.7610701697188,
+    "t1_form": 0.6,
+    "t2_form": 0.4,
+    "h2h_t1_wins": 11,
+    "h2h_t2_wins": 21,
+    "t1_venue_wr": 0.5,
+    "t2_venue_wr": 0.5,
+    "bat_first_pct": 0.5,
+    "t1_home": 0,
+    "t2_home": 0,
+    "t1_bat_sr": 140.9801181818182,
+    "t2_bat_sr": 141.49553636363638,
+    "t1_bowl_econ": 5.5952,
+    "t2_bowl_econ": 5.972818181818181,
+    "t1_exp": 43.45454545454545,
+    "t2_exp": 66.81818181818181,
+    "team1_impact": {
+     "impact_player": "Sairaj Patil",
+     "used": true,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 140.9801181818182,
+      "bowling_econ": 4.661318181818182,
+      "experience": 45.81818181818182,
+      "avg_runs": 19.119481818181818
+     },
+     "effective": {
+      "batting_sr": 140.9801181818182,
+      "bowling_econ": 5.5952,
+      "experience": 43.45454545454545,
+      "avg_runs": 19.119481818181818
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 140.9801181818182,
+       "bowling_econ": 4.661318181818182,
+       "experience": 45.81818181818182,
+       "avg_runs": 19.119481818181818
+      },
+      "used": false,
+      "impact_player": "Sairaj Patil",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 142.00166363636365,
+       "bowling_econ": 5.5952,
+       "experience": 41.09090909090909,
+       "avg_runs": 20.2158
+      },
+      "used": true,
+      "impact_player": "Sairaj Patil",
+      "replaced_player": "RK Singh",
+      "score_gain": 6.452299999999999,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": "RS Ghosh",
+     "used": false,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 141.49553636363638,
+      "bowling_econ": 5.972818181818181,
+      "experience": 66.81818181818181,
+      "avg_runs": 25.39942727272727
+     },
+     "effective": {
+      "batting_sr": 141.49553636363638,
+      "bowling_econ": 5.972818181818181,
+      "experience": 66.81818181818181,
+      "avg_runs": 25.39942727272727
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 141.49553636363638,
+       "bowling_econ": 5.972818181818181,
+       "experience": 66.81818181818181,
+       "avg_runs": 25.39942727272727
+      },
+      "used": false,
+      "impact_player": "RS Ghosh",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 141.49553636363638,
+       "bowling_econ": 5.972818181818181,
+       "experience": 66.81818181818181,
+       "avg_runs": 25.39942727272727
+      },
+      "used": false,
+      "impact_player": "RS Ghosh",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "RK Singh",
+     "R Powell",
+     "MK Pandey",
+     "A Raghuvanshi",
+     "FH Allen",
+     "TL Seifert",
+     "RA Tripathi",
+     "BA Stokes",
+     "Ramandeep Singh",
+     "AS Roy",
+     "Sarthak Ranjan"
+    ],
+    "team2_xi": [
+     "RD Gaikwad",
+     "D Brevis",
+     "SN Khan",
+     "A Mhatre",
+     "N Rana",
+     "SV Samson",
+     "Urvil Patel",
+     "Kartik Sharma",
+     "Daksh Kamra",
+     "S Dube",
+     "J Edwards"
+    ],
+    "team1_impact": "Sairaj Patil",
+    "team2_impact": "RS Ghosh"
+   },
+   "unknown": []
+  },
+  {
+   "result": {
+    "t1_prob": 0.43422389030456543,
+    "t2_prob": 0.5657761096954346,
+    "t1_elo": 1524.777136202695,
+    "t2_elo": 1430.0955265790221,
+    "t1_form": 0.6,
+    "t2_form": 0.4,
+    "h2h_t1_wins": 5,
+    "h2h_t2_wins": 3,
+    "t1_venue_wr": 0.3333333333333333,
+    "t2_venue_wr": 0.5,
+    "bat_first_pct": 0.4861111111111111,
+    "t1_home": 0,
+    "t2_home": 0,
+    "t1_bat_sr": 137.4313818181818,
+    "t2_bat_sr": 150.66209090909092,
+    "t1_bowl_econ": 4.165618181818182,
+    "t2_bowl_econ": 4.682745454545454,
+    "t1_exp": 93.36363636363637,
+    "t2_exp": 42.18181818181818,
+    "team1_impact": {
+     "impact_player": "AR Patel",
+     "used": true,
+     "strategy": "bowling",
+     "baseline": {
+      "batting_sr": 137.4313818181818,
+      "bowling_econ": 3.4905363636363633,
+      "experience": 86.63636363636364,
+      "avg_runs": 24.666536363636364
+     },
+     "effective": {
+      "batting_sr": 137.4313818181818,
+      "bowling_econ": 4.165618181818182,
+      "experience": 93.36363636363637,
+      "avg_runs": 24.666536363636364
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 137.4313818181818,
+       "bowling_econ": 3.4905363636363633,
+       "experience": 86.63636363636364,
+       "avg_runs": 24.666536363636364
+      },
+      "used": false,
+      "impact_player": "AR Patel",
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 134.23833636363636,
+       "bowling_econ": 4.165618181818182,
+       "experience": 100.0909090909091,
+       "avg_runs": 24.101245454545452
+      },
+      "used": true,
+      "impact_player": "AR Patel",
+      "replaced_player": "Ashutosh Sharma",
+      "score_gain": 9.3241,
+      "phase": "bowling"
+     }
+    },
+    "team2_impact": {
+     "impact_player": null,
+     "used": false,
+     "strategy": "batting",
+     "baseline": {
+      "batting_sr": 150.66209090909092,
+      "bowling_econ": 4.682745454545454,
+      "experience": 42.18181818181818,
+      "avg_runs": 21.85612727272727
+     },
+     "effective": {
+      "batting_sr": 150.66209090909092,
+      "bowling_econ": 4.682745454545454,
+      "experience": 42.18181818181818,
+      "avg_runs": 21.85612727272727
+     },
+     "batting_phase": {
+      "stats": {
+       "batting_sr": 150.66209090909092,
+       "bowling_econ": 4.682745454545454,
+       "experience": 42.18181818181818,
+       "avg_runs": 21.85612727272727
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "batting"
+     },
+     "bowling_phase": {
+      "stats": {
+       "batting_sr": 150.66209090909092,
+       "bowling_econ": 4.682745454545454,
+       "experience": 42.18181818181818,
+       "avg_runs": 21.85612727272727
+      },
+      "used": false,
+      "impact_player": null,
+      "replaced_player": null,
+      "score_gain": 0.0,
+      "phase": "bowling"
+     }
+    }
+   },
+   "resolved": {
+    "team1_xi": [
+     "T Stubbs",
+     "PI Walter",
+     "Ashutosh Sharma",
+     "DA Miller",
+     "Sameer Rizvi",
+     "PP Shaw",
+     "Ashwin Hebbar",
+     "SU Parakh",
+     "RR Pant",
+     "KL Rahul",
+     "Test Unknown Player"
+    ],
+    "team2_xi": [
+     "AK Markram",
+     "UP Saharan",
+     "Akshat Raghuwanshi",
+     "N Pooran",
+     "Siddharth Joon",
+     "JP Inglis",
+     "MD Choudhary",
+     "Abdul Samad",
+     "SM Curran",
+     "A Badoni",
+     "Shahbaz Ahmed"
+    ],
+    "team1_impact": "AR Patel",
+    "team2_impact": null
+   },
+   "unknown": [
+    "Test Unknown Player"
+   ]
+  }
+ ],
+ "recommend": [
+  {
+   "team": "RCB",
+   "xi": [
+    "Virat Kohli",
+    "Rajat Patidar",
+    "Tim David",
+    "Devdutt Padikkal",
+    "Shahrukh Khan",
+    "Phil Salt",
+    "Jitesh Sharma",
+    "Jordan Cox",
+    "Venkatesh Iyer",
+    "Krunal Pandya",
+    "Tom Curran"
+   ],
+   "bats_first": true,
+   "player": "Vicky Ostwal"
+  },
+  {
+   "team": "DC",
+   "xi": [
+    "Tristan Stubbs",
+    "Paul Walter",
+    "Ashutosh Sharma",
+    "David Miller",
+    "Sameer Rizvi",
+    "Prithvi Shaw",
+    "Ashwin Hebbar",
+    "Sahil Parakh",
+    "Rishabh Pant",
+    "KL Rahul",
+    "Axar Patel"
+   ],
+   "bats_first": false,
+   "player": "Auqib Nabi"
+  },
+  {
+   "team": "RR",
+   "xi": [
+    "Yashasvi Jaiswal",
+    "Vaibhav Sooryavanshi",
+    "Shubham Dubey",
+    "Aman Rao",
+    "Lhuan-dre Pretorius",
+    "Kodimela Himateja",
+    "Pukhraj Mann",
+    "Dhruv Jurel",
+    "Donovan Ferreira",
+    "Riyan Parag",
+    "Ravindra Jadeja"
+   ],
+   "bats_first": true,
+   "player": "James Coles"
+  },
+  {
+   "team": "MI",
+   "xi": [
+    "Rohit Sharma",
+    "Suryakumar Yadav",
+    "Sherfane Rutherford",
+    "Rahul Kumar",
+    "Ryan Rickelton",
+    "Quinton de Kock",
+    "SDNV Prasad",
+    "Tilak Varma",
+    "Naman Dhir",
+    "Will Jacks",
+    "Shardul Thakur"
+   ],
+   "bats_first": false,
+   "player": "Divyansh Joshi"
+  },
+  {
+   "team": "KKR",
+   "xi": [
+    "Rinku Singh",
+    "Rovman Powell",
+    "Manish Pandey",
+    "Angkrish Raghuvanshi",
+    "Finn Allen",
+    "Tim Seifert",
+    "Rahul Tripathi",
+    "Ben Stokes",
+    "Ramandeep Singh",
+    "Anukul Roy",
+    "Sarthak Ranjan"
+   ],
+   "bats_first": true,
+   "player": "Prashant Solanki"
+  },
+  {
+   "team": "CSK",
+   "xi": [
+    "Ruturaj Gaikwad",
+    "Dewald Brevis",
+    "Sarfaraz Khan",
+    "Ayush Mhatre",
+    "Nitish Rana",
+    "Sanju Samson",
+    "Urvil Patel",
+    "Kartik Sharma",
+    "Daksh Kamra",
+    "Shivam Dube",
+    "Jack Edwards"
+   ],
+   "bats_first": false,
+   "player": "Jamie Overton"
+  },
+  {
+   "team": "DC",
+   "xi": [
+    "Tristan Stubbs",
+    "Paul Walter",
+    "Ashutosh Sharma",
+    "David Miller",
+    "Sameer Rizvi",
+    "Prithvi Shaw",
+    "Ashwin Hebbar",
+    "Sahil Parakh",
+    "Rishabh Pant",
+    "KL Rahul",
+    "Axar Patel"
+   ],
+   "bats_first": false,
+   "player": "Auqib Nabi"
+  },
+  {
+   "team": "LSG",
+   "xi": [
+    "Aiden Markram",
+    "Uday Saharan",
+    "Akshat Raghuvanshi",
+    "Nicholas Pooran",
+    "Siddharth Joon",
+    "Josh Inglis",
+    "Mukul Choudhary",
+    "Abdul Samad",
+    "Sam Curran",
+    "Ayush Badoni",
+    "Shahbaz Ahmed"
+   ],
+   "bats_first": true,
+   "player": "Raj Limbani"
+  }
+ ],
+ "points_table": [
+  {
+   "Team": "RCB",
+   "M": 15,
+   "W": 10,
+   "L": 5,
+   "NR": 0,
+   "Pts": 20,
+   "NRR": 1.313
+  },
+  {
+   "Team": "SRH",
+   "M": 14,
+   "W": 9,
+   "L": 5,
+   "NR": 0,
+   "Pts": 18,
+   "NRR": 0.491
+  },
+  {
+   "Team": "GT",
+   "M": 15,
+   "W": 9,
+   "L": 6,
+   "NR": 0,
+   "Pts": 18,
+   "NRR": 0.211
+  },
+  {
+   "Team": "RR",
+   "M": 14,
+   "W": 8,
+   "L": 6,
+   "NR": 0,
+   "Pts": 16,
+   "NRR": 0.238
+  },
+  {
+   "Team": "PK",
+   "M": 14,
+   "W": 7,
+   "L": 6,
+   "NR": 1,
+   "Pts": 15,
+   "NRR": 0.309
+  },
+  {
+   "Team": "DC",
+   "M": 14,
+   "W": 7,
+   "L": 7,
+   "NR": 0,
+   "Pts": 14,
+   "NRR": -0.674
+  },
+  {
+   "Team": "KKR",
+   "M": 14,
+   "W": 5,
+   "L": 7,
+   "NR": 2,
+   "Pts": 12,
+   "NRR": -0.147
+  },
+  {
+   "Team": "CSK",
+   "M": 14,
+   "W": 6,
+   "L": 8,
+   "NR": 0,
+   "Pts": 12,
+   "NRR": -0.485
+  },
+  {
+   "Team": "LSG",
+   "M": 14,
+   "W": 4,
+   "L": 9,
+   "NR": 1,
+   "Pts": 9,
+   "NRR": -0.748
+  },
+  {
+   "Team": "MI",
+   "M": 14,
+   "W": 4,
+   "L": 10,
+   "NR": 0,
+   "Pts": 8,
+   "NRR": -0.648
+  }
+ ]
+}
