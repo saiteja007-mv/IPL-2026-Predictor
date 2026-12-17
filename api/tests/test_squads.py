@@ -24,7 +24,7 @@ def test_unrated_players_have_no_rating_or_stats(client):
             assert p["rating"] is None and p["batting_rating"] is None and p["bowling_rating"] is None
             assert set(p["stats"].values()) == {None}
         else:
-            assert p["batting_rating"] is not None and p["bowling_rating"] is not None
+            assert p["rating"] is None or 0 <= p["rating"] <= 99
 
 
 def test_ratings_cached_per_hash(bundle):

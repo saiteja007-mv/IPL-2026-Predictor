@@ -8,6 +8,8 @@ from ipl_core.features import batting_score, bowling_score
 from ipl_core.names import get_player_stats, resolve_player_name
 
 SEASON = 2027
+MIN_BALLS_BOWLED = 120  # 20 overs
+MIN_BATTING_INNINGS = 5
 Source = Literal["ipl", "state_league", "t20_career", "none"]
 
 
@@ -55,12 +57,29 @@ _ratings_cache: dict[str, dict[str, CardRating]] = {}
 _payload_cache: dict[str, dict] = {}
 
 
+def _count(s: dict, key: str) -> float:
+    v = s.get(key)
+    return 0.0 if v is None or (isinstance(v, float) and math.isnan(v)) else float(v)
+
+
+def _rank_eligible(scores: list[float | None]) -> list[int | None]:
+    """Percentile only among non-None scores; None stays None."""
+    idx = [i for i, v in enumerate(scores) if v is not None]
+    pct = _percentiles([scores[i] for i in idx])
+    out: list[int | None] = [None] * len(scores)
+    for i, p in zip(idx, pct):
+        out[i] = p
+    return out
+
+
 def card_ratings(b: Bundle) -> dict[str, CardRating]:
-    """Rating per squad full name, ranked only among players that have real stats."""
+    """Rating per squad full name. Each skill is ranked only among players with a real sample in it (R21)."""
     if b.hash in _ratings_cache:
         return _ratings_cache[b.hash]
-    rows = []  # (name, role, batting_score, bowling_score) for players with real stats
     out: dict[str, CardRating] = {}
+    rows = []  # (name, role) for players with real stats
+    bat_scores: list[float | None] = []
+    bowl_scores: list[float | None] = []
     for t in b.squads.values():
         for name in t["squad"]:
             res = _resolved(b, name)
@@ -68,11 +87,18 @@ def card_ratings(b: Bundle) -> dict[str, CardRating]:
                 out[name] = CardRating(None, None, None)
                 continue
             s = get_player_stats(res, b.ipl_stats, b.lifetime_stats)
-            rows.append((name, t["roles"][name], batting_score(s), bowling_score(s)))
-    bat = _percentiles([r[2] for r in rows])
-    bowl = _percentiles([r[3] for r in rows])
-    for (name, role, _, _), bt, bw in zip(rows, bat, bowl):
-        overall = bt if role in ("BAT", "WK") else bw if role in ("PACE", "SPIN") else max(bt, bw)
+            rows.append((name, t["roles"][name]))
+            bat_scores.append(batting_score(s) if _count(s, "batting_innings") >= MIN_BATTING_INNINGS else None)
+            bowl_scores.append(bowling_score(s) if _count(s, "balls_bowled") >= MIN_BALLS_BOWLED else None)
+    bat, bowl = _rank_eligible(bat_scores), _rank_eligible(bowl_scores)
+    for (name, role), bt, bw in zip(rows, bat, bowl):
+        if role in ("BAT", "WK"):
+            overall = bt
+        elif role in ("PACE", "SPIN"):
+            overall = bw
+        else:
+            have = [v for v in (bt, bw) if v is not None]
+            overall = max(have) if have else None
         out[name] = CardRating(bt, bw, overall)
     _ratings_cache.clear()  # keep only the latest hash
     _ratings_cache[b.hash] = out
