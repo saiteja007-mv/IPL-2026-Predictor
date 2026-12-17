@@ -1,0 +1,50 @@
+from fastapi import Depends, FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+
+from ipl_core.artifacts import Bundle
+
+from .settings import Settings
+from .store import ArtifactStore
+
+
+def get_bundle(request: Request) -> Bundle:
+    return request.app.state.store.get()
+
+
+def _rss_mb() -> float | None:
+    try:
+        with open("/proc/self/status") as f:
+            for line in f:
+                if line.startswith("VmRSS:"):
+                    return round(int(line.split()[1]) / 1024, 1)
+    except OSError:
+        pass
+    return None
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or Settings()
+    app = FastAPI(title="IPL predictor API")
+    app.state.settings = settings
+    app.state.store = ArtifactStore(settings.data_root)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.web_origins,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+
+    @app.get("/health")
+    def health(request: Request, bundle: Bundle = Depends(get_bundle)):
+        store = request.app.state.store
+        return {
+            "model_hash": store.hash,
+            "loaded_at": store.loaded_at.isoformat(),
+            "latest_match_date": bundle.latest_match_date.isoformat(),
+            "rss_mb": _rss_mb(),
+        }
+
+    return app
+
+
+app = create_app()
