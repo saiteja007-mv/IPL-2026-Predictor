@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { Field2D } from "@/ground/Field2D";
+import type { GroundSlotContext } from "@/ground/types";
 import { loadVenue, type VenueData } from "@/ground/venueData";
 import { apiGet, apiPost } from "@/lib/api";
 import { DecisionToggle } from "./DecisionToggle";
@@ -33,8 +34,14 @@ import { WhyBars } from "./WhyBars";
 
 export type GetFn = (path: string) => Promise<unknown>;
 
+/**
+ * Renders the ground. Return null to get the 2D field; `ctx.fallback` is that
+ * field, for a slot that wants to place it alongside its own controls.
+ */
+export type GroundSlot = (ctx: GroundSlotContext) => ReactNode;
+
 export type MatchScreenProps = {
-  groundSlot?: ReactNode;
+  groundSlot?: GroundSlot;
   get?: GetFn;
   post?: PostFn<unknown>;
 };
@@ -122,7 +129,7 @@ export function MatchScreen({
 type MatchScreenLoadedProps = {
   squads: SquadsOut;
   venues: VenueOut[];
-  groundSlot?: ReactNode;
+  groundSlot?: GroundSlot;
   post: PostFn<unknown>;
 };
 
@@ -153,9 +160,9 @@ function MatchScreenLoaded({
 
   const selectedVenue = venues.find((v) => v.key === state.venueKey);
 
-  // Load 2D venue geometry whenever venue changes (skipped when a 3D groundSlot is provided)
+  // Load venue geometry whenever the venue changes; both the 2D field and the 3D ground use it
   useEffect(() => {
-    if (groundSlot !== undefined || !selectedVenue) return;
+    if (!selectedVenue) return;
 
     const controller = new AbortController();
     const key = selectedVenue.key;
@@ -168,7 +175,7 @@ function MatchScreenLoaded({
     return () => {
       controller.abort();
     };
-  }, [groundSlot, selectedVenue]);
+  }, [selectedVenue]);
 
   const venueData =
     selectedVenue && venueLoaded?.key === selectedVenue.key
@@ -204,6 +211,24 @@ function MatchScreenLoaded({
       ? activeDeckTeam
       : state.team1;
   const deckTeam = squads.teams[deckTeamCode];
+
+  const field2d = (
+    <Field2D
+      venue={venueData}
+      fielders={fieldingXi}
+      ballT={ballT}
+      team1Code={state.team1}
+      team2Code={state.team2}
+      team1Color={t1Meta?.primary}
+      team1TextColor={t1Meta?.text}
+      team2Color={t2Meta?.primary}
+      team2TextColor={t2Meta?.text}
+      fieldingTeamCode={fieldingCode}
+      fieldingColor={fieldingMeta?.primary}
+      fieldingTextColor={fieldingMeta?.text}
+      venueLabel={selectedVenue?.label}
+    />
+  );
 
   return (
     <section className="flex flex-col gap-4">
@@ -241,23 +266,14 @@ function MatchScreenLoaded({
         {/* Ground, toss controls & model explanation */}
         <div className="flex min-w-0 flex-col gap-4 md:col-span-5">
           <div className="relative">
-            {groundSlot ?? (
-              <Field2D
-                venue={venueData}
-                fielders={fieldingXi}
-                ballT={ballT}
-                team1Code={state.team1}
-                team2Code={state.team2}
-                team1Color={t1Meta?.primary}
-                team1TextColor={t1Meta?.text}
-                team2Color={t2Meta?.primary}
-                team2TextColor={t2Meta?.text}
-                fieldingTeamCode={fieldingCode}
-                fieldingColor={fieldingMeta?.primary}
-                fieldingTextColor={fieldingMeta?.text}
-                venueLabel={selectedVenue?.label}
-              />
-            )}
+            {groundSlot?.({
+              venueKey: state.venueKey,
+              venue: venueData,
+              fieldingXI: fieldingXi,
+              ballT,
+              fallback: field2d,
+              fieldingColor: fieldingMeta?.primary,
+            }) ?? field2d}
 
             <div className="absolute top-3 left-3 z-10">
               <TossCoin

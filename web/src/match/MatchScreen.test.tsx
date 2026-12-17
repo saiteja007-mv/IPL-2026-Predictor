@@ -487,13 +487,36 @@ describe("MatchScreen", () => {
       <MatchScreen
         get={okGet}
         post={okPost}
-        groundSlot={<div data-testid="custom-3d-ground">3D Stadium</div>}
+        groundSlot={() => <div data-testid="custom-3d-ground">3D Stadium</div>}
       />,
     );
     await act(async () => {
       await Promise.resolve();
     });
     expect(screen.getByTestId("custom-3d-ground")).toBeInTheDocument();
+  });
+
+  it("groundSlot receives the match context, and a null result keeps the 2D field", async () => {
+    const { squads, venues, predictOut } = makeFixtures();
+    const get = vi.fn(async (path: string) =>
+      path === "/squads" ? squads : venues,
+    );
+    const post = vi.fn(async (path: string) =>
+      path === "/predict" ? predictOut : { player: null },
+    );
+    const slot = vi.fn(() => null);
+    render(<MatchScreen get={get} post={post} groundSlot={slot} />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(slot).toHaveBeenCalled();
+    const ctx = slot.mock.calls[slot.mock.calls.length - 1] as unknown as [
+      { venueKey: string; fieldingXI: string[]; ballT: number },
+    ];
+    expect(ctx[0].venueKey).toBe(venues[0].key);
+    expect(ctx[0].fieldingXI).toHaveLength(11);
+    expect(typeof ctx[0].ballT).toBe("number");
+    expect(screen.getAllByRole("img").length).toBeGreaterThan(0);
   });
 
   it("DecisionToggle maps Bowl to field and PlayerCard shows dash for missing rating and skips shake under reduced motion", async () => {

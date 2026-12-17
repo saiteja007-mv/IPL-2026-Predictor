@@ -1,5 +1,5 @@
-import { MatchScreen } from "@/match/MatchScreen";
+import { MatchWithGround } from "./MatchWithGround";
 
 export default function Home() {
-  return <MatchScreen />;
+  return <MatchWithGround />;
 }
