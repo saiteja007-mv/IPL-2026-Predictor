@@ -9,7 +9,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
 const display = Big_Shoulders({
-  variable: "--font-display",
+  variable: "--font-big-shoulders",
   subsets: ["latin"],
   axes: ["opsz"],
 });

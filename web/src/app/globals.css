@@ -10,7 +10,7 @@
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-heading: var(--font-archivo), var(--font-body), sans-serif;
-  --font-display: var(--font-display), Impact, sans-serif;
+  --font-display: var(--font-big-shoulders), Impact, sans-serif;
   --color-page: var(--page);
   --color-stripe-a: var(--stripe-a);
   --color-stripe-b: var(--stripe-b);
@@ -175,6 +175,48 @@
 @media (prefers-reduced-motion: no-preference) {
   .nav-link {
     transition: background-color 150ms ease;
+  }
+  .ball-smooth {
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .coin-flip {
+    animation: coin-flip 450ms ease;
+  }
+  .card-shake {
+    animation: card-shake 350ms ease;
+  }
+}
+
+.card-focus:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #0D1B24;
+}
+
+.light-surface-focus:focus-visible {
+  outline: 3px solid #0D1B24;
+  outline-offset: 2px;
+}
+
+@keyframes coin-flip {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes card-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
